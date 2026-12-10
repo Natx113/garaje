@@ -5,13 +5,11 @@ import * as THREE from 'three'
 import { ALTURA } from './medidas.js'
 import { SIN_MOVIMIENTO, ZONAS } from './zonas.js'
 
-// Versión optimizada con gltf-transform: texturas 2048 en WebP, geometría simplificada y comprimida (meshopt).
-// 25.6 MB → 3.1 MB. El original (.glb sin "opt") se queda para comparar.
-const ARCHIVO = '/modelos/kawasaki_ninja_zx-6r.opt.glb'
 const CRISTALES = ['Windshield', 'Headlight Cover', 'Taillight Cover']
 const LARGO = 2.3
+const CERCA = 0.35 // qué tan cerca de un punto hay que tocar para elegirlo (motos con "puntos")
 
-// El modelo trae todos sus materiales transparentes y las piezas se atraviesan.
+// Solo para la Kawasaki: el modelo trae todos sus materiales transparentes y las piezas se atraviesan.
 // Aquí solo dejamos transparentes los cristales y las calcomanías.
 function corregirMaterial(malla) {
   const pieza = malla.parent.userData.name ?? malla.parent.name
@@ -51,17 +49,28 @@ function corregirMaterial(malla) {
 
 // Corrige materiales, ajusta el tamaño, para la moto sobre la plataforma
 // y encuentra las piezas que se pueden tocar
-function prepararModelo(escena) {
+function prepararModelo(escena, moto) {
   const modelo = escena.clone(true)
+  modelo.rotation.y += moto.giro ?? 0
+  modelo.updateMatrixWorld(true)
   const mallasDe = ZONAS.map(() => [])
-  const ruedas = { 'Front Wheel': [], 'Rear Wheel': [] }
+  const delante = []
+  const atras = []
 
   modelo.traverse((objeto) => {
     if (!objeto.isMesh) return
     const pieza = objeto.parent.userData.name ?? objeto.parent.name
-    const i = ZONAS.findIndex((zona) => zona.es(pieza, objeto.material.name))
+    const material = objeto.material.name
+    if (moto.delantera(pieza, material)) delante.push(objeto)
+    if (moto.trasera(pieza, material)) atras.push(objeto)
+    if (moto.puntos) {
+      // Sus materiales ya vienen bien; solo falta que haga sombra
+      objeto.castShadow = !objeto.material.transparent
+      objeto.receiveShadow = !objeto.material.transparent
+      return
+    }
+    const i = ZONAS.findIndex((zona) => zona.es(pieza, material))
     if (i >= 0) mallasDe[i].push(objeto)
-    ruedas[pieza]?.push(objeto)
     corregirMaterial(objeto)
   })
 
@@ -76,24 +85,46 @@ function prepararModelo(escena) {
   modelo.position.z -= centro.z
   modelo.updateMatrixWorld(true)
 
-  // Hacia dónde apunta la moto: de la rueda trasera a la delantera
+  // Hacia dónde apunta la moto: de atrás hacia adelante
   const cajaDe = (mallas) => {
     const caja = new THREE.Box3()
     mallas.forEach((malla) => caja.expandByObject(malla))
     return caja
   }
   const frente = new THREE.Vector3(1, 0, 0)
-  if (ruedas['Front Wheel'].length && ruedas['Rear Wheel'].length) {
-    const delantera = cajaDe(ruedas['Front Wheel']).getCenter(new THREE.Vector3())
-    const trasera = cajaDe(ruedas['Rear Wheel']).getCenter(new THREE.Vector3())
+  if (delante.length && atras.length) {
+    const delantera = cajaDe(delante).getCenter(new THREE.Vector3())
+    const trasera = cajaDe(atras).getCenter(new THREE.Vector3())
     frente.subVectors(delantera, trasera).setY(0).normalize()
+  }
+  // Las motos con puntos vienen derechas: se redondea al eje, porque sus luces no están justo al centro
+  if (moto.puntos) {
+    if (Math.abs(frente.x) > Math.abs(frente.z)) frente.set(Math.sign(frente.x), 0, 0)
+    else frente.set(0, 0, Math.sign(frente.z))
   }
   const lado = new THREE.Vector3().crossVectors(frente, new THREE.Vector3(0, 1, 0))
 
+  // Medidas de la moto completa, para ubicar los puntos marcados a mano
+  const total = new THREE.Box3().setFromObject(modelo)
+  const tamano = total.getSize(new THREE.Vector3())
+
   const zonas = ZONAS.flatMap((zona, i) => {
     const mallas = mallasDe[i]
-    if (!mallas.length) return []
-    const caja = cajaDe(mallas)
+    const punto = moto.puntos?.[zona.nombre]
+    if (!mallas.length && !punto) return []
+    let centro
+    let mitad // medio ancho de la pieza
+    if (punto) {
+      centro = total
+        .getCenter(new THREE.Vector3())
+        .addScaledVector(frente, (0.5 - punto.largo) * Math.max(tamano.x, tamano.z))
+        .setY(total.min.y + punto.alto * tamano.y)
+      mitad = punto.ancho
+    } else {
+      const caja = cajaDe(mallas)
+      centro = caja.getCenter(new THREE.Vector3())
+      mitad = Math.abs(caja.getSize(new THREE.Vector3()).dot(lado)) / 2
+    }
     const direccion = new THREE.Vector3()
       .addScaledVector(frente, zona.frente)
       .addScaledVector(lado, zona.lado)
@@ -102,20 +133,29 @@ function prepararModelo(escena) {
     return [{
       nombre: zona.nombre,
       mallas,
-      centro: caja.getCenter(new THREE.Vector3()),
+      centro,
       direccion, // desde dónde la mira la cámara
       distancia: zona.distancia * 1.3,
       lado,
-      mitad: Math.abs(caja.getSize(new THREE.Vector3()).dot(lado)) / 2, // medio ancho de la pieza
+      mitad,
     }]
   })
 
   return { modelo, zonas }
 }
 
-function Moto({ indice, activa, onZonas, onElegir, onLista }) {
-  const { scene } = useGLTF(ARCHIVO)
-  const { modelo, zonas } = useMemo(() => prepararModelo(scene), [scene])
+// En las motos con puntos: el punto más cercano a donde tocaste (visto de lado), o -1
+function puntoCercano(zonas, toque) {
+  const distancias = zonas.map((zona) =>
+    toque.clone().sub(zona.centro).projectOnPlane(zona.lado).length(),
+  )
+  const menor = Math.min(...distancias)
+  return menor < CERCA ? distancias.indexOf(menor) : -1
+}
+
+function Moto({ moto, indice, activa, onZonas, onElegir, onLista }) {
+  const { scene } = useGLTF(moto.archivo)
+  const { modelo, zonas } = useMemo(() => prepararModelo(scene, moto), [scene, moto])
 
   // Avisa a App qué piezas encontró
   useEffect(() => onZonas(zonas), [zonas, onZonas])
@@ -143,7 +183,9 @@ function Moto({ indice, activa, onZonas, onElegir, onLista }) {
   const alTocar = (evento) => {
     evento.stopPropagation()
     if (evento.delta > 6) return
-    const i = zonas.findIndex((zona) => zona.mallas.includes(evento.object))
+    const i = moto.puntos
+      ? puntoCercano(zonas, evento.point)
+      : zonas.findIndex((zona) => zona.mallas.includes(evento.object))
     if (i >= 0) onElegir(i)
   }
 

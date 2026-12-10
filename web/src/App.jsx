@@ -312,9 +312,14 @@ function App() {
                 {moto.notas[datosVisibles.zona.nombre] && (
                   <p className="nota">{moto.notas[datosVisibles.zona.nombre]}</p>
                 )}
-                <a className="chico fuente" href={moto.fuente.enlace} target="_blank" rel="noreferrer">
-                  {moto.fuente.texto}
-                </a>
+                {!moto.datos[datosVisibles.zona.nombre] && (
+                  <p className="nota">Todavía no tenemos los datos oficiales de esta pieza.</p>
+                )}
+                {moto.fuente && (
+                  <a className="chico fuente" href={moto.fuente.enlace} target="_blank" rel="noreferrer">
+                    {moto.fuente.texto}
+                  </a>
+                )}
               </>
             )}
           </section>
@@ -360,6 +365,7 @@ function App() {
         {/* Mientras la moto se descarga, Suspense espera sin romper la página */}
         <Suspense fallback={null}>
           <Moto
+            moto={moto}
             indice={indice}
             activa={activa}
             onZonas={setZonas}
