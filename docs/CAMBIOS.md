@@ -1,5 +1,21 @@
 # Cambios
 
+## 2026-12-10 — Textos de la pantalla principal (paso 9a)
+- Decisión: las motos ya no son de Edgar; serán modelos 3D de internet. Por ahora solo la Kawasaki (se puede repetir).
+- Nuevo `src/motos.js`: lista de motos (marca, nombre, línea chica y crédito). Sin años ni datos inventados.
+- `src/App.jsx`: barra de arriba ("El Garaje" y "01 / 01") y ficha a la izquierda (marca, nombre grande, "Modelo 3D de valvetin", botón "Ver detalles" que aún no hace nada). La ficha se esconde al ver una pieza. El crédito sale de `motos.js`.
+- Letra Archivo guardada en el proyecto con `@fontsource-variable/archivo` (`wdth.css`, importada en `src/main.jsx`). Familia: `'Archivo Variable'`.
+- `src/index.css`: estilos `.titulo`, `.chico`, `.arriba`, `.ficha`, `.boton.principal` (de la maqueta). Se quitó el estilo viejo de `h1`.
+
+## 2026-12-10 — Taller y optimización (paso 8)
+- Nuevos `src/Taller.jsx` (8 paredes en octágono, esconde la que tapa la cámara, 3 luces cálidas), `src/Decorados.jsx` (tablero, estantes, llantas, gabinete) y `src/Piezas.jsx` (`Caja`, `Cilindro`, `Aro` y `Fusionar`, que une piezas por material al cargar).
+- Nuevo `src/materiales.js` (8 materiales compartidos, todos Standard). `src/texturas.js`: metal cepillado y lámina perforada.
+- `src/medidas.js`: `CAPA_ESCENARIO`. El taller va en la capa 1; la cámara la ve y el reflejo no.
+- `src/App.jsx`: nitidez automática con `PerformanceMonitor` de drei. `src/Plataforma.jsx`: reflejo a 512.
+- Moto: `public/modelos/kawasaki_ninja_zx-6r.opt.glb` hecho con `npx @gltf-transform/cli@4 optimize ... --join false --flatten false --instance false --palette false --simplify true --texture-size 2048 --texture-compress webp --compress meshopt`. 25.6 → 3.1 MB; texturas en video ~1.4 GB → ~246 MB. No une piezas ni cambia nombres (los rombos siguen funcionando).
+- Quitada la copia del original de `public/` (sigue en `modelos/`). Build publicado: 29 → 4.3 MB.
+- Medición: el costo por cuadro no bajó con el modelo optimizado; es la tarjeta de video pintando pixeles. Al medir, comparar siempre dentro de la misma carga (entre cargas varía 44–64 ms).
+
 ## 2026-12-10 — Clic en piezas y viaje de cámara (paso 7)
 - Nuevo `src/zonas.js`: las 6 piezas de la maqueta (`ZONAS`) y `SIN_MOVIMIENTO` (preferencia de menos movimiento).
 - `src/Moto.jsx`: encuentra las mallas de cada pieza, calcula centro y ángulo de cámara, detecta el clic (si arrastras no cuenta) y hace brillar la pieza elegida.

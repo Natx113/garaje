@@ -5,11 +5,17 @@ import Camara from './Camara.jsx'
 import Luces from './Luces.jsx'
 import { CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
 import Moto from './Moto.jsx'
+import { MOTOS } from './motos.js'
 import Plataforma from './Plataforma.jsx'
 import Rombos from './Rombos.jsx'
 import Taller from './Taller.jsx'
 
+// 1 → "01"
+const dosCifras = (numero) => String(numero).padStart(2, '0')
+
 function App() {
+  const indice = 0 // moto que se ve (en el paso 9d lo cambiará el selector)
+  const moto = MOTOS[indice]
   const [zonas, setZonas] = useState(null) // piezas encontradas en la moto
   const [activa, setActiva] = useState(null) // número de la pieza elegida, o null
   const zona = zonas?.[activa] ?? null
@@ -26,7 +32,24 @@ function App() {
 
   return (
     <main>
-      <h1>EL GARAJE</h1>
+      {/* Arriba: nombre del sitio a la izquierda, número de moto a la derecha */}
+      <header className="arriba">
+        <p className="chico claro">El Garaje</p>
+        <p className="chico" aria-label={`Moto ${indice + 1} de ${MOTOS.length}`}>
+          {dosCifras(indice + 1)} / {dosCifras(MOTOS.length)}
+        </p>
+      </header>
+
+      {/* Ficha de la moto, a la izquierda. Se esconde al ver una pieza. */}
+      <section className="ficha" hidden={!!zona}>
+        <p className="chico">{moto.marca}</p>
+        <h1 className="titulo">{moto.nombre}</h1>
+        <p className="chico">{moto.linea}</p>
+        {/* En el paso 9b este botón mostrará los datos de las piezas */}
+        <button type="button" className="boton principal">
+          Ver detalles
+        </button>
+      </section>
 
       <button type="button" className="boton" id="volver" hidden={!zona} onClick={() => setActiva(null)}>
         Volver
@@ -83,16 +106,12 @@ function App() {
 
       {/* Crédito obligatorio por la licencia del modelo */}
       <footer>
-        <a
-          href="https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa"
-          target="_blank"
-          rel="noreferrer"
-        >
-          "Kawasaki ninja ZX-6R" por valvetin
+        <a href={moto.credito.enlace} target="_blank" rel="noreferrer">
+          {moto.credito.texto}
         </a>
         {' · '}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
-          CC BY 4.0
+        <a href={moto.credito.enlaceLicencia} target="_blank" rel="noreferrer">
+          {moto.credito.licencia}
         </a>
       </footer>
     </main>

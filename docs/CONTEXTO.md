@@ -14,11 +14,9 @@ Página web personal para el portafolio de Edgar: un garaje 3D premium de motos,
 - Prioridad computadora, sin perder la experiencia en celular. Sin fecha límite. Poco presupuesto.
 
 ## Las motos
-| # | Moto | Texto en pantalla |
-|---|---|---|
-| 01 | Bajaj Pulsar N250 UG 2025 | "2025 · Mía" |
-| 02 | Italika FT 200 2024 | "2024 · La tuve" |
-| 03 | Suzuki Gixxer SF 250 gris 2026 | "2026 · De mi hermano" |
+**Cambio (2026-12-10):** ya no serán las motos de Edgar (es muy difícil encontrarlas en 3D). Serán los modelos que se encuentren en internet. Por ahora solo hay una Kawasaki Ninja ZX-6R; si hace falta, se repite el modelo. La lista vive en `web/src/motos.js`. No inventar años ni datos: si el modelo no los trae, no se ponen.
+
+Antes eran estas (ya no se usan): Bajaj Pulsar N250 2025 ("Mía"), Italika FT 200 2024 ("La tuve"), Suzuki Gixxer SF 250 2026 ("De mi hermano").
 
 ## Diseño aprobado
 - **Entrada:** negro → "BIENVENIDO AL GARAJE" aparece desde un desenfoque y se desvanece → las **dos luces encienden a la vez** (con un titubeo) → se ilumina el taller → aparece el menú. Botón "Saltar".

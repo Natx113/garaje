@@ -2,7 +2,11 @@ body {
   margin: 0;
   background: #0a0a0a;
   color: #f5f5f3;
-  font-family: system-ui, sans-serif;
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 /* La escena 3D ocupa toda la pantalla */
@@ -23,14 +27,66 @@ footer a {
   color: inherit;
 }
 
-/* El título flota encima de la escena */
-h1 {
+/* ---------- Textos (copiados de la maqueta) ---------- */
+/* Letra ancha y en mayúsculas para los nombres grandes */
+.titulo {
+  margin: 0;
+  font-stretch: 125%;
+  font-weight: 600;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+/* Texto chico, separado y en gris */
+.chico {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8f8f8c;
+  text-shadow: 0 0 10px #000; /* se lee sobre la escena sin poner recuadro */
+}
+
+.claro {
+  color: var(--texto);
+}
+
+/* Barra de arriba: "El Garaje" y "01 / 01" */
+.arriba {
   position: absolute;
   z-index: 1;
-  top: 24px;
-  left: 32px;
-  margin: 0;
-  font-size: 20px;
+  top: 28px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none; /* deja girar la moto aunque toques ahí */
+}
+
+/* Ficha de la moto, a la izquierda y centrada en lo alto */
+.ficha {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 40px;
+  translate: 0 -50%;
+  max-width: 40vw;
+}
+
+.ficha h1 {
+  margin: 10px 0 16px;
+  font-size: clamp(32px, 5vw, 88px);
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 24px #000;
+}
+
+.ficha .chico {
+  font-size: 13px;
+  color: #b4b4b0;
+}
+
+.ficha .boton {
+  margin-top: 28px;
 }
 
 /* ---------- Botones (copiados de la maqueta) ---------- */
@@ -79,12 +135,23 @@ button:focus-visible {
   outline-offset: -4px;
 }
 
+/* Botón blanco: la acción principal */
+.boton.principal {
+  background: var(--texto);
+  color: #080808;
+}
+
+.boton.principal:hover {
+  background: #fff;
+  color: #000;
+}
+
 /* Botón para dejar de ver una pieza */
 #volver {
   position: absolute;
   z-index: 2;
-  top: 64px;
-  left: 32px;
+  top: 70px;
+  left: 40px;
 }
 
 /* ---------- Rombos con número sobre cada pieza ---------- */
