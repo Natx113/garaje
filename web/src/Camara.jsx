@@ -10,12 +10,13 @@ const DURACION = 1500 // milisegundos que tarda el viaje
 const suave = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
 // Hace que la cámara viaje a la pieza elegida, o de regreso si no hay ninguna.
-// También regresa al inicio cuando cambia la moto.
-function Camara({ zona, cambiando }) {
+// Cuando cambia la moto (a oscuras), regresa directo a la vista inicial.
+function Camara({ zona, moto }) {
   const controles = useThree((estado) => estado.controls)
   const camara = useThree((estado) => estado.camera)
   const viaje = useRef(null)
   const anterior = useRef(null)
+  const motoAnterior = useRef(moto)
 
   // Si arrastras con el mouse, el viaje se cancela y mandas tú
   useEffect(() => {
@@ -27,11 +28,13 @@ function Camara({ zona, cambiando }) {
     return () => controles.removeEventListener('start', cancelar)
   }, [controles])
 
-  // Cada vez que cambia la pieza, prepara un viaje nuevo
+  // Cada vez que cambia la pieza o la moto, mueve o prepara el viaje de la cámara
   useEffect(() => {
     if (!controles) return
+    const cambioMoto = motoAnterior.current !== moto
+    motoAnterior.current = moto
     // Al abrir la página no hay a dónde regresar
-    if (!zona && !anterior.current && !cambiando) return
+    if (!zona && !anterior.current && !cambioMoto) return
     anterior.current = zona
 
     // En pantallas angostas (celular) la cámara se aleja un poco más
@@ -41,10 +44,12 @@ function Camara({ zona, cambiando }) {
       ? objetivo.clone().addScaledVector(zona.direccion, zona.distancia * lejos)
       : new THREE.Vector3(...VISTA_INICIAL).multiplyScalar(lejos)
 
-    if (SIN_MOVIMIENTO) {
+    // Al cambiar de moto (a oscuras) o con menos movimiento, regresa directo sin viaje
+    if (SIN_MOVIMIENTO || cambioMoto) {
       controles.target.copy(objetivo)
       camara.position.copy(posicion)
       camara.lookAt(objetivo)
+      controles.update()
       viaje.current = null
       return
     }
@@ -62,7 +67,7 @@ function Camara({ zona, cambiando }) {
       objetivoInicial: controles.target.clone(),
       objetivoFinal: objetivo,
     }
-  }, [zona, cambiando, controles, camara])
+  }, [zona, moto, controles, camara])
 
   useFrame(() => {
     const v = viaje.current

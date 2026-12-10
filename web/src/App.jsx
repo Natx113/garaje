@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import Camara from './Camara.jsx'
 import Encuadre from './Encuadre.jsx'
+import { apagar, reencender, TIEMPO_APAGADO, TIEMPO_OSCURO, TIEMPO_REENCENDIDO } from './encendido.js'
 import Entrada from './Entrada.jsx'
 import Luces from './Luces.jsx'
 import { alejar, CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
@@ -40,7 +41,10 @@ const SALIDA_DATOS = SIN_MOVIMIENTO ? 0 : 380
 function App() {
   const [indice, setIndice] = useState(0) // moto que se ve
   const [elegida, setElegida] = useState(0) // moto marcada en el selector
-  const [cambiando, setCambiando] = useState(false) // true = una sale rodando y entra otra
+  const [faseCambio, setFaseCambio] = useState(null) // 'apagando' | 'oscuro' | 'reencendiendo' | null
+  const [oscuroListo, setOscuroListo] = useState(false) // true cuando ya pasó el mínimo a oscuras
+  const [motoLista, setMotoLista] = useState(null) // índice de la moto montada y lista para dibujarse
+  const cambiando = faseCambio !== null // true mientras cambian luces y moto
   const moto = MOTOS[indice]
   const [zonas, setZonas] = useState(null) // piezas encontradas en la moto
   const [activa, setActiva] = useState(null) // número de la pieza elegida, o null
@@ -128,6 +132,41 @@ function App() {
   const prepararListo = useCallback(() => setPreparada(true), [])
   const encenderEscena = useCallback(() => setEncendida(true), [])
   const activarLigero = useCallback(() => setLigero(true), [])
+  const avisarMotoLista = useCallback((i) => setMotoLista(i), [])
+
+  // Pasos del cambio de moto: apaga luces -> cambia a oscuras -> enciende cuando la nueva está lista
+  useEffect(() => {
+    if (faseCambio !== 'apagando') return
+    const reloj = setTimeout(() => {
+      setOscuroListo(false)
+      setMotoLista(null)
+      setIndice(elegida)
+      setFaseCambio('oscuro')
+    }, TIEMPO_APAGADO)
+    return () => clearTimeout(reloj)
+  }, [faseCambio, elegida])
+
+  useEffect(() => {
+    if (faseCambio !== 'oscuro') return
+    const reloj = setTimeout(() => setOscuroListo(true), TIEMPO_OSCURO)
+    return () => clearTimeout(reloj)
+  }, [faseCambio])
+
+  useEffect(() => {
+    if (faseCambio !== 'oscuro' || !oscuroListo || motoLista !== elegida) return
+    // Espera un cuadro a oscuras para que la moto y sus sombras ya estén listas al prender
+    const cuadro = requestAnimationFrame(() => {
+      reencender()
+      setFaseCambio('reencendiendo')
+    })
+    return () => cancelAnimationFrame(cuadro)
+  }, [faseCambio, oscuroListo, motoLista, elegida])
+
+  useEffect(() => {
+    if (faseCambio !== 'reencendiendo') return
+    const reloj = setTimeout(() => setFaseCambio(null), TIEMPO_REENCENDIDO)
+    return () => clearTimeout(reloj)
+  }, [faseCambio])
 
   // Si ya va en la nitidez más baja y sigue lenta, entra el modo ligero
   const bajarCalidad = () => {
@@ -147,8 +186,12 @@ function App() {
   const cambiarMoto = (i) => {
     if (cambiando || i === elegida || !zonas) return
     setElegida(i)
-    if (SIN_MOVIMIENTO) setIndice(i)
-    else setCambiando(true)
+    if (SIN_MOVIMIENTO) {
+      setIndice(i)
+      return
+    }
+    apagar()
+    setFaseCambio('apagando')
   }
 
   // Volver (o Esc): de una pieza regresa a los números; de los números, al inicio
@@ -308,7 +351,7 @@ function App() {
           />
         )}
 
-        <Sombras moviendo={cambiando} moto={indice} />
+        <Sombras moto={motoLista} />
 
         <Luces />
         <Plataforma ligero={ligero} />
@@ -317,12 +360,11 @@ function App() {
         {/* Mientras la moto se descarga, Suspense espera sin romper la página */}
         <Suspense fallback={null}>
           <Moto
+            indice={indice}
             activa={activa}
             onZonas={setZonas}
             onElegir={elegir}
-            cambiando={cambiando}
-            onSalio={() => setIndice(elegida)} // ya se fue: se cambian los textos
-            onLlego={() => setCambiando(false)}
+            onLista={avisarMotoLista}
           />
         </Suspense>
 
@@ -339,7 +381,7 @@ function App() {
         {zonas && mostrarRombos && (
           <Rombos zonas={zonas} activa={activa} visible={detalle} onElegir={elegir} />
         )}
-        <Camara zona={zona} cambiando={cambiando} />
+        <Camara zona={zona} moto={indice} />
         <Encuadre detalle={detalle} viendoPieza={zona !== null} />
 
         {/* La cámara da vueltas sola y se detiene mientras ves una pieza o arrastras */}

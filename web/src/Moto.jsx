@@ -3,7 +3,6 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { ALTURA } from './medidas.js'
-import Rodar from './Rodar.jsx'
 import { SIN_MOVIMIENTO, ZONAS } from './zonas.js'
 
 // Versión optimizada con gltf-transform: texturas 2048 en WebP, geometría simplificada y comprimida (meshopt).
@@ -111,28 +110,20 @@ function prepararModelo(escena) {
     }]
   })
 
-  // Un eje en el centro de cada rueda, para que giren cuando la moto rueda
-  const ejes = Object.values(ruedas)
-    .filter((mallas) => mallas.length)
-    .map((mallas) => {
-      const caja = cajaDe(mallas)
-      const eje = new THREE.Group()
-      eje.position.copy(modelo.worldToLocal(caja.getCenter(new THREE.Vector3())))
-      modelo.add(eje)
-      eje.updateMatrixWorld(true)
-      mallas.forEach((malla) => eje.attach(malla)) // attach las deja donde estaban
-      return { eje, lado, radio: caja.getSize(new THREE.Vector3()).y / 2 }
-    })
-
-  return { modelo, zonas, frente, ejes }
+  return { modelo, zonas }
 }
 
-function Moto({ activa, onZonas, onElegir, cambiando, onSalio, onLlego }) {
+function Moto({ indice, activa, onZonas, onElegir, onLista }) {
   const { scene } = useGLTF(ARCHIVO)
-  const { modelo, zonas, frente, ejes } = useMemo(() => prepararModelo(scene), [scene])
+  const { modelo, zonas } = useMemo(() => prepararModelo(scene), [scene])
 
   // Avisa a App qué piezas encontró
   useEffect(() => onZonas(zonas), [zonas, onZonas])
+
+  // Avisa a App cuando esta moto ya está montada y lista para dibujarse
+  useEffect(() => {
+    onLista?.(indice)
+  }, [indice, modelo, onLista])
 
   // Al dejar una pieza, se le quita el brillo
   useEffect(() => {
@@ -156,17 +147,7 @@ function Moto({ activa, onZonas, onElegir, cambiando, onSalio, onLlego }) {
     if (i >= 0) onElegir(i)
   }
 
-  return (
-    <Rodar
-      frente={frente}
-      ruedas={ejes}
-      cambiando={cambiando}
-      onSalio={onSalio}
-      onLlego={onLlego}
-    >
-      <primitive object={modelo} onClick={alTocar} />
-    </Rodar>
-  )
+  return <primitive object={modelo} onClick={alTocar} />
 }
 
 export default Moto
