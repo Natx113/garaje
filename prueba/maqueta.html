@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Garaje · Maqueta</title>
+<!-- MAQUETA: sirve para ver el diseño. El proyecto real se programa aparte, en React. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..700&display=swap">
+<style>
+  :root { --texto: #f5f5f3; --suave: #8f8f8c; --boton: #18181a; --corte: polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070707; color: var(--texto); font-family: Archivo, system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  [hidden] { display: none !important; }
+  .titulo { font-stretch: 125%; font-weight: 600; text-transform: uppercase; margin: 0; line-height: 1.02; }
+  .chico { margin: 0; color: var(--suave); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; }
+
+  button { font: inherit; border: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--texto); outline-offset: 3px; }
+  .boton { clip-path: var(--corte); background: var(--boton); color: #cfcfcc; padding: 16px 30px; font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; transition: background-color .2s, color .2s, translate .2s; }
+  .boton:hover { background: #2a2a2c; color: #fff; translate: 0 -2px; }
+  .boton:active { translate: 0; }
+  #ver { background: var(--texto); color: #080808; }
+  #ver:hover { background: #fff; color: #000; }
+  .chico { text-shadow: 0 0 10px #000; }
+  .boton:focus-visible { outline-offset: -4px; }
+  .boton[aria-pressed="true"] { background: var(--texto); color: #080808; }
+  .boton:disabled { cursor: default; }
+
+  /* Interfaz: aparece cuando termina la entrada */
+  #interfaz { opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s; }
+  #interfaz.visible { opacity: 1; visibility: visible; }
+  header { position: fixed; left: 40px; right: 40px; top: 28px; display: flex; justify-content: space-between; pointer-events: none; }
+  #ficha { position: fixed; left: 40px; top: 50%; translate: 0 -50%; max-width: 40vw; transition: opacity .4s; }
+  #ficha h1 { font-size: clamp(32px, 5vw, 88px); margin: 10px 0 16px; letter-spacing: -.01em; text-shadow: 0 0 24px #000; }
+  #ficha .chico { font-size: 13px; color: #b4b4b0; }
+  #ficha .boton { margin-top: 28px; }
+  #selector { position: fixed; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; gap: 8px; padding: 0 12px; }
+  .cambiando #ficha { opacity: 0; }
+
+  #volver { position: fixed; left: 40px; top: 70px; z-index: 2; }
+  /* Oscurece el fondo detrás del texto para que se lea (sin recuadro) */
+  #sombra { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 45%, rgba(7,7,7,.88) 75%); }
+  #datos { position: fixed; right: 6vw; top: 50%; translate: 0 -50%; width: min(300px, 32vw); text-shadow: 0 0 12px #000; animation: entrar .7s .5s both; }
+  #datos h2 { font-size: clamp(30px, 3.6vw, 52px); margin: 6px 0 26px; }
+  #datos dl { margin: 0; }
+  #datos dl div { display: flex; flex-direction: column-reverse; margin-bottom: 20px; }
+  #datos dt { color: #b4b4b0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+  #datos dd { margin: 0 0 2px; font-size: 32px; font-weight: 600; font-stretch: 125%; }
+  #colores { display: flex; gap: 12px; margin-top: 12px; }
+  #colores button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #5a5a5c; padding: 0; }
+  #colores button[aria-pressed="true"] { outline: 2px solid var(--texto); outline-offset: 3px; }
+  #ayuda { position: fixed; left: 0; right: 0; bottom: 48px; text-align: center; pointer-events: none; }
+  @keyframes entrar { from { opacity: 0; transform: translateY(12px); } }
+
+  /* Rombos sobre la moto */
+  .rombo { position: fixed; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; background: none; padding: 6px; color: var(--texto); }
+  .rombo span { display: grid; place-items: center; width: 32px; height: 32px; background: #242426; font-size: 14px; font-weight: 700; clip-path: polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px); transition: background-color .2s, color .2s, scale .2s; }
+  .rombo:hover span { scale: 1.18; background: #3a3a3d; }
+  /* Salto en orden: 1, 2, 3... */
+  .presentar .rombo span { animation: salto .6s ease-in-out calc(1.2s + var(--orden) * .22s); }
+  @keyframes salto { 45% { scale: 1.6; background: #f5f5f3; color: #080808; } 75% { scale: .92; } }
+  .rombo[aria-pressed="true"] span { background: var(--texto); color: #080808; box-shadow: none; }
+  .rombo em { position: absolute; left: 44px; top: 15px; font-style: normal; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; opacity: 0; pointer-events: none; text-shadow: 0 0 6px #000; transition: opacity .2s; }
+  .rombo:hover em, .rombo:focus-visible em { opacity: 1; }
+
+  /* Entrada */
+  #entrada { position: fixed; inset: 0; background: #000; display: grid; place-items: center; transition: opacity 1.4s; z-index: 5; }
+  #entrada h1 { font-size: clamp(24px, 4vw, 56px); text-align: center; padding: 0 24px; animation: bienvenida 3s ease-in-out both; }
+  @keyframes bienvenida { 0% { opacity: 0; filter: blur(18px); letter-spacing: .02em; } 25%, 72% { opacity: 1; filter: blur(0); } 100% { opacity: 0; filter: blur(10px); letter-spacing: .16em; } }
+  #entrada.fuera { opacity: 0; pointer-events: none; transition-duration: .5s; }
+  #saltar { position: absolute; right: 24px; bottom: 24px; }
+  #carga { position: absolute; left: 30%; right: 30%; bottom: 30%; height: 1px; background: #222; }
+  #carga i { display: block; height: 100%; width: 0; background: var(--texto); }
+  #error { position: absolute; bottom: 20%; padding: 0 24px; text-align: center; }
+
+  footer { position: fixed; right: 12px; bottom: 8px; font-size: 10px; color: #6c6c69; }
+  footer a { color: inherit; }
+
+  @media (max-width: 760px) {
+    #sombra { background: linear-gradient(180deg, transparent 45%, rgba(7,7,7,.95) 62%); }
+    header { left: 20px; right: 20px; top: 18px; }
+    #ficha { left: 20px; right: 20px; top: 58px; translate: none; max-width: none; }
+    #ficha .boton { margin-top: 14px; }
+    #selector { bottom: 34px; }
+    #selector .boton { padding: 12px 14px; letter-spacing: .08em; }
+    #volver { left: 20px; top: 52px; }
+    #datos { left: 20px; right: 20px; top: 56%; bottom: 30px; width: auto; translate: none; overflow-y: auto; }
+    #datos h2 { margin-bottom: 14px; }
+    #datos dl div { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    #datos dd { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #datos, #entrada h1, .presentar .rombo span { animation: none; }
+    #entrada, #interfaz { transition: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main id="interfaz">
+  <header><p class="chico" style="color:var(--texto)">El Garaje</p><p class="chico" id="contador"></p></header>
+
+  <section id="ficha" aria-live="polite">
+    <p class="chico" id="marca"></p>
+    <h1 class="titulo" id="nombre"></h1>
+    <p class="chico" id="anio"></p>
+    <button type="button" class="boton" id="ver">Ver detalles</button>
+  </section>
+  <nav id="selector" aria-label="Elegir moto"></nav>
+
+  <button type="button" class="boton" id="volver" hidden>← Volver</button>
+  <div id="rombos" hidden></div>
+  <div id="sombra" hidden></div>
+  <p class="chico" id="ayuda" hidden>Toca un número</p>
+  <section id="datos" aria-live="polite" hidden>
+    <p class="chico" id="numero"></p>
+    <h2 class="titulo" id="pieza"></h2>
+    <dl id="lista"></dl>
+    <p class="chico">Color</p>
+    <div id="colores"></div>
+  </section>
+</main>
+
+<div id="entrada">
+  <h1 class="titulo">Bienvenido al garaje</h1>
+  <div id="carga"><i></i></div>
+  <p class="chico" id="error" role="alert"></p>
+  <button type="button" class="boton" id="saltar">Saltar</button>
+</div>
+
+<footer>Moto de muestra: <a href="https://sketchfab.com/3d-models/kawasaki-ninja-zx-6r-4af2b6840b8045a5af5e8df8a85f04fa">Kawasaki ZX-6R</a> por valvetin · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · materiales ajustados · Texturas: <a href="https://polyhaven.com">Poly Haven</a> (CC0)</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { crearTaller, crearLamparas } from './taller.js';
+
+const $ = id => document.getElementById(id);
+const ALTURA = 0.16;
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esCelular = () => innerWidth <= 760;
+
+// Las tres motos usan por ahora el mismo modelo; solo cambia el tinte
+const MOTOS = [
+  { corto: 'Pulsar', marca: 'Bajaj',   nombre: 'Pulsar N250',   anio: '2025 · Mía',            tinte: 0xffffff },
+  { corto: 'FT 200', marca: 'Italika', nombre: 'FT 200',        anio: '2024 · La tuve',        tinte: 0xff5a5a },
+  { corto: 'Gixxer', marca: 'Suzuki',  nombre: 'Gixxer SF 250', anio: '2026 · De mi hermano',  tinte: 0x8c8c90 },
+];
+const TINTES = [['Original', 0xffffff], ['Rojo', 0xff5a5a], ['Azul', 0x5a7dff], ['Gris', 0x8c8c90]];
+
+// frente, lado, altura = desde dónde mira la cámara; distancia = qué tan cerca
+const ZONAS = [
+  { nombre: 'Motor',   campos: ['Cilindrada', 'Potencia', 'Torque'],     es: (n, m) => m === 'Engine',                                   frente: 0.25, lado: 1,  altura: 0.15, distancia: 1.9 },
+  { nombre: 'Tanque',  campos: ['Capacidad', 'Combustible', 'Autonomía'], es: n => /^Tank(\.00\d| Head Screw)?$/.test(n),                 frente: 0.2,  lado: 1,  altura: 0.9,  distancia: 1.4 },
+  { nombre: 'Asiento', campos: ['Altura', 'Material', 'Plazas'],          es: n => /^(Seat|Rear Seat(\.001)?)$/.test(n),                  frente: -0.5, lado: 1,  altura: 1,    distancia: 1.4 },
+  { nombre: 'Escape',  campos: ['Tipo', 'Material', 'Salidas'],           es: n => /^Exhaust/.test(n),                                    frente: -0.3, lado: 1,  altura: 0.2,  distancia: 1.6 },
+  { nombre: 'Rueda',   campos: ['Rin', 'Llanta', 'Freno'],                es: n => /^(Front Wheel|Front Rim|Brakes|Brakes Too)$/.test(n), frente: 0.45, lado: 1,  altura: 0.15, distancia: 1.5 },
+  { nombre: 'Faro',    campos: ['Tipo', 'Luz de día', 'Potencia'],        es: n => /^(Headlight.*|Front Lights)$/.test(n),                frente: 1,    lado: 0.3, altura: 0.25, distancia: 1.2 },
+];
+
+// ---------- Escena ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+let nitidez = Math.min(devicePixelRatio, 1.5);
+renderer.setPixelRatio(nitidez);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // las sombras se recalculan cuadro por medio
+document.body.prepend(renderer.domElement);
+
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(0x070707);
+escena.fog = new THREE.Fog(0x070707, 8, 20);
+
+function crearEstudio() {
+  const estudio = new THREE.Scene();
+  estudio.background = new THREE.Color(0x0c0c0c);
+  const panel = (ancho, alto, x, y, z, color, fuerza) => {
+    const luz = new THREE.Mesh(
+      new THREE.PlaneGeometry(ancho, alto),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(fuerza), side: THREE.DoubleSide })
+    );
+    luz.position.set(x, y, z);
+    luz.lookAt(0, 0, 0);
+    estudio.add(luz);
+  };
+  panel(6, 1.2, 0, 5, 0, 0xffffff, 6);
+  panel(1, 4, 5, 1.5, 2, 0xfff0dd, 4);
+  panel(1, 4, -5, 1.5, -1, 0xe9ecf0, 2.2);
+  panel(6, 0.4, 0, 1, -5, 0xffffff, 2);
+  panel(4, 0.4, 0, 1.5, 5, 0xffffff, 1.5);
+  return new THREE.PMREMGenerator(renderer).fromScene(estudio, 0.02).texture;
+}
+escena.environment = crearEstudio();
+
+const camara = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 50);
+camara.layers.enable(1); // también ve el escenario
+const alejar = () => Math.max(1, 1.25 / camara.aspect) ** 0.7;
+const VISTA_INICIAL = new THREE.Vector3(3.4, 1.6, 3.2);
+const CENTRO = new THREE.Vector3(0, 0.7, 0);
+camara.position.copy(VISTA_INICIAL).multiplyScalar(alejar());
+
+const controles = new OrbitControls(camara, renderer.domElement);
+controles.target.copy(CENTRO);
+controles.enableDamping = true;
+controles.enablePan = false;
+controles.enableZoom = true;
+controles.minDistance = 0.7;
+controles.maxDistance = 9;
+controles.maxPolarAngle = Math.PI * 0.49;
+// Mientras arrastras, la moto deja de girar sola
+let arrastrando = false;
+controles.addEventListener('start', () => { arrastrando = true; viaje = null; });
+controles.addEventListener('end', () => { arrastrando = false; });
+
+const taller = crearTaller(escena, escena.environment, ALTURA);
+const lamparas = crearLamparas(escena);
+const contraluz = new THREE.DirectionalLight(0xf2f0ec, 0.5);
+contraluz.position.set(-3, 2, -3);
+const relleno = new THREE.DirectionalLight(0xfff4e6, 0.8);
+relleno.position.set(2, 1.5, 4);
+escena.add(contraluz, relleno);
+
+// nivel de las luces: 0 apagadas, 1 encendidas
+function iluminar(focos, ambiente) {
+  lamparas.encender(focos);
+  taller.encender(ambiente);
+  escena.environmentIntensity = 0.1 * focos + 0.8 * ambiente;
+  contraluz.intensity = 0.5 * ambiente;
+  relleno.intensity = 0.6 * ambiente;
+}
+iluminar(0, 0);
+
+// ---------- Estado ----------
+let moto = 0;
+let modo = 'inicio';          // 'inicio' o 'detalle'
+let activa = null;
+let viaje = null;
+let cambio = null;            // moto saliendo o entrando
+let listo = false;
+const vehiculo = new THREE.Group();
+const giro = new THREE.Group(); // la base que da vueltas con la moto encima
+giro.add(vehiculo);
+escena.add(giro);
+const pintura = new Set();
+const ruedas = [];
+const frente = new THREE.Vector3(1, 0, 0);
+const lado = new THREE.Vector3(0, 0, 1);
+const desfase = { x: 0, y: 0 }; // corre la imagen para dejar sitio al texto
+
+function corregirMaterial(malla, nombre) {
+  const original = malla.material;
+  const tipo = original.name;
+  const m = new THREE.MeshPhysicalMaterial();
+  THREE.MeshStandardMaterial.prototype.copy.call(m, original);
+  m.defines = { STANDARD: '', PHYSICAL: '' };
+  m.emissiveMap = null;
+  m.emissive.set(0x000000);
+  const esCristal = /^(Windshield|Headlight Cover|Taillight Cover)$/.test(nombre);
+  m.transparent = esCristal || tipo === 'Decal';
+  m.depthWrite = !m.transparent;
+  if (tipo === 'Decal') { m.polygonOffset = true; m.polygonOffsetFactor = -2; }
+  if (esCristal) { m.roughness = 0.1; m.clearcoat = 1; }
+  if (tipo === 'Panels' || tipo === 'Decal') { m.clearcoat = 1; m.clearcoatRoughness = 0.06; }
+  if (tipo === 'Panels') pintura.add(m);
+  malla.material = m;
+  malla.castShadow = !m.transparent;
+  malla.receiveShadow = !m.transparent;
+}
+
+const pintar = color => pintura.forEach(m => m.color.set(color));
+
+// ---------- Cámara ----------
+const suave = t => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+
+function viajar(posicion, objetivo) {
+  if (sinMovimiento) { camara.position.copy(posicion); controles.target.copy(objetivo); return; }
+  const desde = new THREE.Spherical().setFromVector3(camara.position.clone().sub(controles.target));
+  const hasta = new THREE.Spherical().setFromVector3(posicion.clone().sub(objetivo));
+  const giro = Math.atan2(Math.sin(hasta.theta - desde.theta), Math.cos(hasta.theta - desde.theta));
+  viaje = { inicio: performance.now(), desde, hasta, giro, o0: controles.target.clone(), o1: objetivo.clone() };
+}
+
+function avanzarViaje() {
+  const t = Math.min((performance.now() - viaje.inicio) / 1500, 1);
+  const k = suave(t);
+  const { desde, hasta, giro, o0, o1 } = viaje;
+  controles.target.lerpVectors(o0, o1, k);
+  camara.position.setFromSphericalCoords(
+    THREE.MathUtils.lerp(desde.radius, hasta.radius, k),
+    THREE.MathUtils.lerp(desde.phi, hasta.phi, k),
+    desde.theta + giro * k
+  ).add(controles.target);
+  if (t === 1) viaje = null;
+}
+
+const mirar = (f, l, a, distancia, objetivo) => {
+  const direccion = new THREE.Vector3().addScaledVector(frente, f).addScaledVector(lado, l).add(new THREE.Vector3(0, a, 0)).normalize();
+  viajar(objetivo.clone().addScaledVector(direccion, distancia * alejar()), objetivo);
+};
+
+// ---------- Pantallas ----------
+function seleccionar(zona) {
+  activa?.mallas.forEach(m => m.material.emissive.set(0x000000));
+  activa = zona;
+  for (const z of ZONAS) z.rombo?.setAttribute('aria-pressed', String(z === zona));
+  $('datos').hidden = $('sombra').hidden = !zona;
+  $('ayuda').hidden = !!zona || modo !== 'detalle';
+  if (!zona) return;
+
+  const i = ZONAS.indexOf(zona);
+  $('numero').textContent = String(i + 1).padStart(2, '0');
+  $('pieza').textContent = zona.nombre;
+  $('lista').replaceChildren(...zona.campos.map(campo => {
+    const fila = document.createElement('div');
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = campo;
+    dd.textContent = '—';
+    fila.append(dt, dd);
+    return fila;
+  }));
+  // Reinicia la animación de entrada
+  $('datos').style.animation = 'none';
+  $('datos').offsetWidth;
+  $('datos').style.animation = '';
+
+  mirar(zona.frente, zona.lado, zona.altura, zona.distancia * 1.3, zona.centro);
+}
+
+// Los números saltan uno por uno para avisar que se pueden tocar
+function presentarRombos() {
+  const grupo = $('rombos');
+  grupo.classList.remove('presentar');
+  grupo.offsetWidth;
+  grupo.classList.add('presentar');
+}
+
+function cambiarModo(nuevo) {
+  modo = nuevo;
+  const detalle = modo === 'detalle';
+  $('ficha').hidden = $('selector').hidden = detalle;
+  $('volver').hidden = $('rombos').hidden = !detalle;
+  seleccionar(null);
+  if (detalle) presentarRombos();
+  if (detalle) mirar(0.25, 1, 0.3, 4.2, CENTRO);
+  else viajar(VISTA_INICIAL.clone().multiplyScalar(alejar()), CENTRO);
+}
+$('ver').addEventListener('click', () => { if (listo && !cambio) { cambiarModo('detalle'); $('volver').focus(); } });
+$('volver').addEventListener('click', () => { cambiarModo('inicio'); $('ver').focus(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && modo === 'detalle') cambiarModo('inicio'); });
+
+function mostrarFicha() {
+  const m = MOTOS[moto];
+  $('marca').textContent = m.marca;
+  $('nombre').textContent = m.nombre;
+  $('anio').textContent = m.anio;
+  $('contador').textContent = `${String(moto + 1).padStart(2, '0')} / ${String(MOTOS.length).padStart(2, '0')}`;
+  [...$('selector').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === moto)));
+  marcarColor(m.tinte);
+}
+
+function marcarColor(color) {
+  [...$('colores').children].forEach((b, i) => b.setAttribute('aria-pressed', String(TINTES[i][1] === color)));
+}
+
+MOTOS.forEach((m, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'boton';
+  b.textContent = `0${i + 1} ${m.corto}`;
+  b.addEventListener('click', () => {
+    if (i === moto || cambio || !listo) return;
+    moto = i;
+    if (sinMovimiento) { pintar(m.tinte); mostrarFicha(); return; }
+    viajar(VISTA_INICIAL.clone().multiplyScalar(alejar()), CENTRO);
+    document.body.classList.add('cambiando');
+    [...$('selector').children].forEach((boton, j) => boton.setAttribute('aria-pressed', String(j === i)));
+    cambio = { fase: 'gira' };
+  });
+  $('selector').append(b);
+});
+
+TINTES.forEach(([nombre, color]) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', nombre);
+  // Muestra del color (el original se ve blanco)
+  b.style.background = '#' + color.toString(16).padStart(6, '0');
+  b.addEventListener('click', () => { MOTOS[moto].tinte = color; pintar(color); marcarColor(color); });
+  $('colores').append(b);
+});
+
+// ---------- Cambio de moto: una sale rodando y entra la otra ----------
+const LEJOS = 7;
+let posicionAnterior = 0;
+
+function colocar(x) {
+  vehiculo.position.copy(frente).multiplyScalar(x);
+  // Al salir de la plataforma baja al piso
+  vehiculo.position.y = -ALTURA * THREE.MathUtils.clamp((Math.abs(x) - 0.4), 0, 1);
+  // Las ruedas giran según lo que avanzó
+  const avance = x - posicionAnterior;
+  ruedas.forEach(r => r.pivote.rotateOnAxis(lado, -avance / r.radio));
+  posicionAnterior = x;
+}
+
+function avanzarCambio() {
+  // Primero se acomoda de lado para salir derecho
+  if (cambio.fase === 'gira') {
+    if (Math.abs(giro.rotation.y) < 0.03) cambio = { fase: 'sale', inicio: performance.now() };
+    return;
+  }
+  const t = Math.min((performance.now() - cambio.inicio) / 1300, 1);
+  if (cambio.fase === 'sale') {
+    colocar(LEJOS * t ** 3);
+    vehiculo.visible = t < 1;
+    if (t === 1) {
+      pintar(MOTOS[moto].tinte);
+      mostrarFicha();
+      posicionAnterior = -LEJOS;
+      cambio = { fase: 'entra', inicio: performance.now() };
+    }
+  } else {
+    vehiculo.visible = true;
+    colocar(-LEJOS * (1 - t) ** 3);
+    if (t === 1) { cambio = null; document.body.classList.remove('cambiando'); }
+  }
+}
+
+// ---------- Toques sobre la moto ----------
+const rayo = new THREE.Raycaster();
+const tocables = [];
+let presionado = null;
+renderer.domElement.addEventListener('pointerdown', e => { presionado = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (modo !== 'detalle' || !presionado || Math.hypot(e.clientX - presionado[0], e.clientY - presionado[1]) > 6) return;
+  rayo.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camara);
+  const toque = rayo.intersectObjects(tocables, false)[0];
+  const zona = toque && ZONAS.find(z => z.mallas?.includes(toque.object));
+  if (zona) seleccionar(zona);
+});
+
+// ---------- Entrada ----------
+let saltada = sinMovimiento;
+let encendido = null;
+const inicioEntrada = performance.now();
+
+function terminarEntrada() {
+  if (!listo || encendido) return;
+  // Si se salta, se empieza casi al final del encendido
+  encendido = performance.now() - (saltada ? 2200 : 0);
+  $('entrada').classList.add('fuera');
+  $('entrada').inert = true;
+  setTimeout(() => $('interfaz').classList.add('visible'), saltada ? 0 : 2400);
+}
+function revisarEntrada() {
+  const espera = saltada ? 0 : Math.max(0, 3000 - (performance.now() - inicioEntrada));
+  setTimeout(terminarEntrada, espera);
+}
+$('saltar').addEventListener('click', () => { saltada = true; terminarEntrada(); });
+
+// Las luces arrancan con un titubeo, como en un taller de verdad
+const arranque = t => t <= 0 ? 0 : t < 0.12 ? 0.5 : t < 0.24 ? 0.12 : Math.min(0.12 + (t - 0.24) * 2.2, 1);
+function avanzarEncendido() {
+  const t = (performance.now() - encendido) / 1000;
+  // 1) las dos luces juntas  2) el resto del taller
+  iluminar(arranque(t - 0.4), THREE.MathUtils.smoothstep(t, 1.2, 2.8));
+}
+
+// ---------- Cargar el modelo ----------
+new GLTFLoader().load(
+  '../modelos/kawasaki_ninja_zx-6r.glb',
+  ({ scene: modelo }) => {
+    const medida = new THREE.Box3().setFromObject(modelo).getSize(new THREE.Vector3());
+    modelo.scale.setScalar(2.3 / Math.max(medida.x, medida.z));
+    const caja = new THREE.Box3().setFromObject(modelo);
+    const centro = caja.getCenter(new THREE.Vector3());
+    modelo.position.set(-centro.x, ALTURA - caja.min.y, -centro.z);
+    vehiculo.add(modelo);
+    giro.rotation.y = 0;
+    giro.updateMatrixWorld(true);
+
+    const partesRueda = { Front: [], Rear: [] };
+    modelo.traverse(malla => {
+      if (!malla.isMesh) return;
+      const nombre = malla.parent.userData.name ?? malla.parent.name;
+      const tipo = malla.material.name;
+      corregirMaterial(malla, nombre);
+      tocables.push(malla);
+      const rueda = nombre.match(/^(Front|Rear) (Wheel|Rim)/);
+      if (rueda) partesRueda[rueda[1]].push({ malla, nombre });
+      const zona = ZONAS.find(z => z.es(nombre, tipo));
+      if (zona) (zona.mallas ??= []).push(malla);
+    });
+
+    // Cada rueda gira alrededor de su centro
+    const centros = {};
+    for (const [cual, partes] of Object.entries(partesRueda)) {
+      const llanta = partes.find(p => p.nombre === `${cual} Wheel`);
+      if (!llanta) continue;
+      const cajaRueda = new THREE.Box3().setFromObject(llanta.malla);
+      centros[cual] = cajaRueda.getCenter(new THREE.Vector3());
+      const pivote = new THREE.Group();
+      pivote.position.copy(centros[cual]);
+      vehiculo.add(pivote);
+      pivote.updateMatrixWorld(true);
+      partes.forEach(p => pivote.attach(p.malla));
+      ruedas.push({ pivote, radio: cajaRueda.getSize(new THREE.Vector3()).y / 2 });
+    }
+    frente.subVectors(centros.Front, centros.Rear).setY(0).normalize();
+    lado.crossVectors(frente, new THREE.Vector3(0, 1, 0));
+
+    ZONAS.forEach((zona, i) => {
+      if (!zona.mallas) return;
+      const cajaZona = new THREE.Box3();
+      zona.mallas.forEach(m => cajaZona.expandByObject(m));
+      zona.centro = cajaZona.getCenter(new THREE.Vector3());
+      zona.punto = zona.centro.clone();
+      // El rombo va en la superficie del lado que mira la cámara, no adentro
+      const ancho = cajaZona.getSize(new THREE.Vector3());
+      zona.punto.addScaledVector(lado, Math.abs(ancho.dot(lado)) / 2);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rombo';
+      b.setAttribute('aria-label', zona.nombre);
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = `<span>${i + 1}</span><em>${zona.nombre}</em>`;
+      b.style.setProperty('--orden', i);
+      b.addEventListener('click', () => seleccionar(zona));
+      $('rombos').append(b);
+      zona.rombo = b;
+    });
+
+    pintar(MOTOS[moto].tinte);
+    listo = true;
+    $('carga').hidden = true;
+    revisarEntrada();
+  },
+  e => { if (e.total) $('carga').firstElementChild.style.width = `${e.loaded / e.total * 100}%`; },
+  error => {
+    console.error(error);
+    $('error').textContent = 'No se pudo cargar la moto. Revisa que el archivo esté en la carpeta modelos.';
+  }
+);
+
+mostrarFicha();
+
+addEventListener('resize', () => {
+  camara.aspect = innerWidth / innerHeight;
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const proyectado = new THREE.Vector3();
+let anterior = performance.now();
+let cuadros = 0;
+let tiempoMedido = 0;
+// Si la computadora no puede, baja un poco la nitidez para que siga fluido
+function cuidarFluidez(segundos) {
+  if (!encendido || performance.now() - encendido < 4000) return;
+  tiempoMedido += segundos;
+  if (++cuadros % 90) return;
+  if (tiempoMedido / 90 > 0.028 && nitidez > 0.75) {
+    nitidez = Math.max(0.75, nitidez - 0.25);
+    renderer.setPixelRatio(nitidez);
+  }
+  tiempoMedido = 0;
+}
+let par = false;
+renderer.setAnimationLoop(ahora => {
+  const segundos = Math.min((ahora - anterior) / 1000, 0.1);
+  anterior = ahora;
+  par = !par;
+  renderer.shadowMap.needsUpdate = par;
+  cuidarFluidez(segundos);
+  if (!sinMovimiento) lamparas.animar(ahora / 1000);
+  if (viaje) avanzarViaje();
+  if (cambio) avanzarCambio();
+  if (encendido) {
+    if (sinMovimiento) iluminar(1, 1);
+    else avanzarEncendido();
+  }
+
+  // En la pantalla principal gira sola; al cambiar o ver detalles vuelve a su lugar
+  if (modo === 'inicio' && !cambio) {
+    if (!sinMovimiento && !arrastrando) giro.rotation.y += segundos * 0.28; // una vuelta cada 22 s
+  } else {
+    const angulo = Math.atan2(Math.sin(giro.rotation.y), Math.cos(giro.rotation.y));
+    giro.rotation.y = sinMovimiento ? 0 : angulo * Math.exp(-segundos * 5);
+  }
+
+  // Cuánto se corre la imagen según dónde esté el texto
+  let x = 0, y = 0;
+  if (esCelular()) y = activa ? 0.22 : modo === 'inicio' ? -0.06 : 0;
+  else x = activa ? 0.16 : modo === 'inicio' ? -0.12 : 0;
+  const paso = sinMovimiento ? 1 : 0.06;
+  desfase.x += (x - desfase.x) * paso;
+  desfase.y += (y - desfase.y) * paso;
+  camara.setViewOffset(innerWidth, innerHeight, desfase.x * innerWidth, desfase.y * innerHeight, innerWidth, innerHeight);
+
+  const brillo = sinMovimiento ? 0.012 : 0.012 + Math.sin(ahora / 350) * 0.008;
+  activa?.mallas.forEach(m => m.material.emissive.setScalar(brillo));
+
+  controles.update();
+  taller.ocultar(camara);
+  lamparas.haces.visible = !activa; // de cerca los haces estorbarían
+  renderer.render(escena, camara);
+
+  if (modo === 'detalle') {
+    for (const zona of ZONAS) {
+      if (!zona.rombo) continue;
+      proyectado.copy(zona.punto).applyMatrix4(giro.matrixWorld).project(camara);
+      zona.rombo.style.translate = `${(proyectado.x + 1) / 2 * innerWidth}px ${(1 - proyectado.y) / 2 * innerHeight}px`;
+      // En celular los datos tapan la parte de abajo
+      zona.rombo.hidden = proyectado.z > 1 || (esCelular() && activa && (1 - proyectado.y) / 2 > 0.54);
+    }
+  }
+});
+</script>
+</body>
+</html>
