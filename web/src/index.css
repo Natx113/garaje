@@ -220,9 +220,124 @@ button:focus-visible {
   }
 }
 
+/* ---------- Datos de la pieza (copiados de la maqueta) ---------- */
+#ayuda {
+  z-index: 1;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 48px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Oscurece el fondo detrás del texto para que se lea (sin recuadro) */
+#sombra {
+  z-index: 2; /* encima de los números, para que no tapen el texto */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 45%, rgba(7, 7, 7, 0.88) 75%);
+}
+
+#datos {
+  z-index: 3;
+  position: absolute;
+  right: 6vw;
+  top: 50%;
+  translate: 0 -50%;
+  width: min(300px, 32vw);
+  text-shadow: 0 0 12px #000;
+  animation: entrar 0.7s 0.5s both;
+}
+
+#datos h2 {
+  font-size: clamp(30px, 3.6vw, 52px);
+  margin: 6px 0 26px;
+}
+
+#datos dl {
+  margin: 0;
+}
+
+/* El valor va arriba (grande) y el nombre del dato abajo (chico) */
+#datos dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  margin-bottom: 20px;
+}
+
+#datos dt {
+  color: #b4b4b0;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#datos dd {
+  margin: 0 0 2px;
+  font-size: 32px;
+  font-weight: 600;
+  font-stretch: 125%;
+}
+
+#datos .nota {
+  margin: 0 0 14px;
+  color: #b4b4b0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#datos .fuente {
+  display: inline-block;
+  padding: 8px 0; /* área más grande para tocarlo */
+  color: #8a8a87;
+  font-size: 11px;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Celular: datos abajo, en lista */
+@media (max-width: 760px) {
+  #sombra {
+    background: linear-gradient(180deg, transparent 45%, rgba(7, 7, 7, 0.95) 62%);
+  }
+
+  #datos {
+    left: 20px;
+    right: 20px;
+    top: 56%;
+    bottom: 30px;
+    width: auto;
+    translate: none;
+    overflow-y: auto;
+  }
+
+  #datos h2 {
+    margin-bottom: 14px;
+  }
+
+  #datos dl div {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  #datos dd {
+    font-size: 20px;
+  }
+}
+
 /* Con "menos movimiento" activado, nada salta */
 @media (prefers-reduced-motion: reduce) {
-  .rombo span {
+  .rombo span,
+  #datos {
     animation: none;
   }
 }

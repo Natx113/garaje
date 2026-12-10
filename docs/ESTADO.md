@@ -9,11 +9,14 @@
 
 **9a hecho:** barra de arriba, ficha de la Kawasaki y letra Archivo. Las motos ahora son modelos de internet, no las de Edgar (ver CONTEXTO). Lint y build pasan.
 
-**Siguiente paso:** resto del paso 9: 9b datos de piezas, 9c entrada, 9d selector y celular, 9e publicar. Sugerido: chat nuevo, Opus con pensamiento medio.
+**9b hecho:** "Ver detalles" muestra los números; cada pieza muestra datos oficiales de la ZX-6R 2027 (Kawasaki Australia) a la derecha. Escape = transmisión con nota; faro = LED. Probado en navegador (escritorio y celular emulado). Lint y build pasan.
+
+**Siguiente paso:** 9c entrada, 9d selector y celular, 9e publicar.
 
 **Pendientes:**
 - Paso 9: cargar la skill `impeccable` (o `frontend-design`) para textos, menú y celular; al terminar, revisar con `web-design-guidelines`.
-- Datos reales de cada pieza para el paso 9: no inventarlos.
+- Círculos de color para cambiar la pintura (están en la maqueta): falta saber qué materiales son pintura en la Kawasaki. Dar 3 opciones.
+- En celular "2 discos de 310 mm" se parte en dos líneas; revisar en 9d.
 - Rendimiento (Intel UHD, panel del navegador de la app): ~27 cuadros/s con la nitidez en 0.6. El límite es pintar pixeles (CPU 3 ms). Si hace falta más: menos luces de relleno o sombras más simples (dar 3 opciones). El JavaScript pesa 1.3 MB.
 - Sin probar en celular (paso 7 ni taller).
 - La entrada de la maqueta se traba; revisar de nuevo ahora que la moto pesa 3.1 MB.

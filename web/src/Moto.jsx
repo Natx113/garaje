@@ -101,7 +101,6 @@ function prepararModelo(escena) {
       .normalize()
     return [{
       nombre: zona.nombre,
-      campos: zona.campos,
       mallas,
       centro: caja.getCenter(new THREE.Vector3()),
       direccion, // desde dónde la mira la cámara

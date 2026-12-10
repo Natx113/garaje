@@ -1,5 +1,13 @@
 # Cambios
 
+## 2026-12-10 — Datos de las piezas (paso 9b)
+- Datos sacados de la ficha oficial de la Ninja ZX-6R 2027 (Kawasaki Australia). El modelo 3D no dice su año, por eso el panel dice "Datos oficiales: Ninja ZX-6R 2027" con enlace.
+- Opción B elegida: 6 piezas. El escape muestra la transmisión (la ficha no trae datos del escape) con una nota que lo aclara; el faro solo "LED". Tanque y asiento usan datos que sí trae la ficha (peso, distancia entre ejes, altura sobre el piso).
+- `src/motos.js`: nuevos `fuente`, `notas` y `datos` (por nombre de pieza). `src/zonas.js` y `src/Moto.jsx`: se quitó `campos` (ya no se usa).
+- `src/App.jsx`: modo "detalle". "Ver detalles" esconde la ficha, para la moto y muestra los números ("Toca un número"). Al tocar uno salen los datos a la derecha sin caja. Volver o Esc: de una pieza a los números, y de los números al inicio. Tocar la moto también entra a detalle.
+- `src/index.css`: `#ayuda`, `#sombra`, `#datos` y animación `entrar` (de la maqueta), con versión para celular. La sombra va encima de los números para que no tapen el texto.
+- Falta: los círculos de color de la maqueta (cambiar pintura) no se hicieron.
+
 ## 2026-12-10 — Textos de la pantalla principal (paso 9a)
 - Decisión: las motos ya no son de Edgar; serán modelos 3D de internet. Por ahora solo la Kawasaki (se puede repetir).
 - Nuevo `src/motos.js`: lista de motos (marca, nombre, línea chica y crédito). Sin años ni datos inventados.

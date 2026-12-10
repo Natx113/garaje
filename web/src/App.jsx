@@ -19,16 +19,29 @@ function App() {
   const [zonas, setZonas] = useState(null) // piezas encontradas en la moto
   const [activa, setActiva] = useState(null) // número de la pieza elegida, o null
   const zona = zonas?.[activa] ?? null
+  const [detalle, setDetalle] = useState(false) // true = se ven los números de las piezas
   const [nitidez, setNitidez] = useState(1.5) // pixeles por cada pixel de pantalla (de 0.6 a 1.5)
 
-  // La tecla Esc regresa a ver toda la moto
+  // Elegir una pieza (con su número o tocándola en la moto)
+  const elegir = (i) => {
+    setDetalle(true)
+    setActiva(i)
+  }
+
+  // Volver (o Esc): de una pieza regresa a los números; de los números, al inicio
+  const volver = () => {
+    if (activa !== null) setActiva(null)
+    else setDetalle(false)
+  }
+
+  // Se vuelve a conectar cuando cambia la pieza, para que "volver" sepa en cuál estás
   useEffect(() => {
     const alPresionar = (evento) => {
-      if (evento.key === 'Escape') setActiva(null)
+      if (evento.key === 'Escape') volver()
     }
     addEventListener('keydown', alPresionar)
     return () => removeEventListener('keydown', alPresionar)
-  }, [])
+  })
 
   return (
     <main>
@@ -40,20 +53,45 @@ function App() {
         </p>
       </header>
 
-      {/* Ficha de la moto, a la izquierda. Se esconde al ver una pieza. */}
-      <section className="ficha" hidden={!!zona}>
+      {/* Ficha de la moto, a la izquierda. Se esconde al ver los detalles. */}
+      <section className="ficha" hidden={detalle}>
         <p className="chico">{moto.marca}</p>
         <h1 className="titulo">{moto.nombre}</h1>
         <p className="chico">{moto.linea}</p>
-        {/* En el paso 9b este botón mostrará los datos de las piezas */}
-        <button type="button" className="boton principal">
+        <button type="button" className="boton principal" onClick={() => setDetalle(true)}>
           Ver detalles
         </button>
       </section>
 
-      <button type="button" className="boton" id="volver" hidden={!zona} onClick={() => setActiva(null)}>
+      <button type="button" className="boton" id="volver" hidden={!detalle} onClick={volver}>
         Volver
       </button>
+
+      {detalle && !zona && <p className="chico" id="ayuda">Toca un número</p>}
+
+      {/* Datos de la pieza elegida, a la derecha y sin caja.
+          key hace que la animación de entrada se repita al cambiar de pieza. */}
+      {zona && (
+        <>
+          <div id="sombra" />
+          <section id="datos" key={zona.nombre} aria-live="polite">
+            <p className="chico">{dosCifras(activa + 1)}</p>
+            <h2 className="titulo">{zona.nombre}</h2>
+            <dl>
+              {(moto.datos[zona.nombre] ?? []).map(([nombre, valor]) => (
+                <div key={nombre}>
+                  <dt>{nombre}</dt>
+                  <dd>{valor}</dd>
+                </div>
+              ))}
+            </dl>
+            {moto.notas[zona.nombre] && <p className="nota">{moto.notas[zona.nombre]}</p>}
+            <a className="chico fuente" href={moto.fuente.enlace} target="_blank" rel="noreferrer">
+              {moto.fuente.texto}
+            </a>
+          </section>
+        </>
+      )}
 
       {/* Canvas crea la escena: el "cuarto" donde vive todo lo 3D */}
       <Canvas
@@ -82,17 +120,18 @@ function App() {
 
         {/* Mientras la moto se descarga, Suspense espera sin romper la página */}
         <Suspense fallback={null}>
-          <Moto activa={activa} onZonas={setZonas} onElegir={setActiva} />
+          <Moto activa={activa} onZonas={setZonas} onElegir={elegir} />
         </Suspense>
 
-        {zonas && <Rombos zonas={zonas} activa={activa} onElegir={setActiva} />}
+        {/* Los números solo salen al ver los detalles (y saltan al aparecer) */}
+        {zonas && detalle && <Rombos zonas={zonas} activa={activa} onElegir={elegir} />}
         <Camara zona={zona} />
 
         {/* La cámara da vueltas sola y se detiene mientras ves una pieza o arrastras */}
         <OrbitControls
           makeDefault // así Camara.jsx puede moverla
           target={CENTRO} // hacia dónde mira la cámara
-          autoRotate={!zona}
+          autoRotate={!detalle} // quieta en detalles, para poder tocar los números
           autoRotateSpeed={2}
           enablePan={false} // no deja mover la moto fuera del centro
           minDistance={zona ? 1 : 2} // lo más cerca que puedes acercarte (más cerca al ver una pieza)
