@@ -12,7 +12,7 @@ const KAWASAKI = {
   marca: 'Kawasaki',
   nombre: 'Ninja ZX-6R',
   corto: 'ZX-6R', // nombre en el selector de abajo
-  linea: 'Modelo 3D de valvetin', // texto chico bajo el nombre
+  linea: '636 cc · 124 PS', // texto chico bajo el nombre
   // Versión comprimida del modelo (el original está en la carpeta modelos/)
   archivo: '/modelos/kawasaki_ninja_zx-6r.opt.glb',
   delantera: (n) => n === 'Front Wheel',
@@ -70,7 +70,7 @@ const HARLEY = {
   marca: 'Harley-Davidson',
   nombre: 'Road King Special',
   corto: 'Road King',
-  linea: 'Modelo 3D de everhard',
+  linea: '1,868 cc · 95 HP',
   archivo: '/modelos/harley_road_king.opt.glb',
   giro: Math.PI, // viene de espaldas: media vuelta
   delantera: (n, m) => m === 'vehiclelights128__FR', // luces de adelante

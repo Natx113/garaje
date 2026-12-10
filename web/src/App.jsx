@@ -5,6 +5,7 @@ import Camara from './Camara.jsx'
 import Encuadre from './Encuadre.jsx'
 import { apagar, reencender, TIEMPO_APAGADO, TIEMPO_OSCURO, TIEMPO_REENCENDIDO } from './encendido.js'
 import Entrada from './Entrada.jsx'
+import Firma from './Firma.jsx'
 import Luces from './Luces.jsx'
 import { alejar, CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
 import Moto from './Moto.jsx'
@@ -204,7 +205,8 @@ function App() {
   // Se vuelve a conectar cuando cambia la pieza, para que "volver" sepa en cuál estás
   useEffect(() => {
     const alPresionar = (evento) => {
-      if (evento.key === 'Escape') volver()
+      // Con el panel de la firma abierto, Esc solo cierra el panel
+      if (evento.key === 'Escape' && !document.querySelector('dialog[open]')) volver()
     }
     addEventListener('keydown', alPresionar)
     return () => removeEventListener('keydown', alPresionar)
@@ -221,12 +223,15 @@ function App() {
         {/* Arriba: nombre del sitio a la izquierda, número de moto a la derecha */}
         <header className={entrando ? 'arriba oculta' : 'arriba'}>
           <p className="chico claro">El Garaje</p>
-          <p
-            className={cambiando ? 'chico contador oculta' : 'chico contador'}
-            aria-label={`Moto ${indice + 1} de ${MOTOS.length}`}
-          >
-            {dosCifras(indice + 1)} / {dosCifras(MOTOS.length)}
-          </p>
+          <div className="derecha">
+            <Firma />
+            <p
+              className={cambiando ? 'chico contador oculta' : 'chico contador'}
+              aria-label={`Moto ${indice + 1} de ${MOTOS.length}`}
+            >
+              {dosCifras(indice + 1)} / {dosCifras(MOTOS.length)}
+            </p>
+          </div>
         </header>
 
         {/* Ficha de la moto, a la izquierda. Se esconde al ver los detalles. */}
