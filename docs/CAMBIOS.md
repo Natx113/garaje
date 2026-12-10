@@ -1,5 +1,13 @@
 # Cambios
 
+## 2026-12-10 — Entrada con encendido de luces (paso 9c)
+- Opción A elegida: igual que la maqueta, con las luces controladas dentro de la escena 3D.
+- Nuevo `src/encendido.js`: guarda cuándo empezó el encendido; `niveles()` da `focos` (con titubeo) y `ambiente` (de 0 a 1). Saltar adelanta 2.2 s; con "menos movimiento" todo queda encendido de inmediato.
+- Nuevo `src/Entrada.jsx`: pantalla negra, "Bienvenido al garaje" (3 s), barra de carga con `useProgress`, mensaje si falla la carga y botón Saltar. El menú sale 2.4 s después de empezar a encender (al saltar, de inmediato).
+- `src/Luces.jsx`: focos, haz, polvo, luces de relleno y reflejos (`scene.environmentIntensity`) empiezan en 0 y suben en `useFrame`. `src/Taller.jsx`: igual con las 3 luces de pared.
+- `src/App.jsx`: el menú va dentro de `#interfaz` (aparece al terminar la entrada); se quitó `Loader` de drei; Esc no hace nada durante la entrada.
+- `src/index.css`: estilos de `#interfaz`, `#entrada`, `#carga`, `#error`, `#saltar` y animación `bienvenida`, con versión sin movimiento.
+
 ## 2026-12-10 — Datos de las piezas (paso 9b)
 - Datos sacados de la ficha oficial de la Ninja ZX-6R 2027 (Kawasaki Australia). El modelo 3D no dice su año, por eso el panel dice "Datos oficiales: Ninja ZX-6R 2027" con enlace.
 - Opción B elegida: 6 piezas. El escape muestra la transmisión (la ficha no trae datos del escape) con una nota que lo aclara; el faro solo "LED". Tanque y asiento usan datos que sí trae la ficha (peso, distancia entre ejes, altura sobre el piso).

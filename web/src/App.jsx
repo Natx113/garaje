@@ -2,14 +2,18 @@ import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import Camara from './Camara.jsx'
+import Encuadre from './Encuadre.jsx'
 import Entrada from './Entrada.jsx'
 import Luces from './Luces.jsx'
-import { CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
+import { alejar, CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
 import Moto from './Moto.jsx'
 import { MOTOS } from './motos.js'
 import Plataforma from './Plataforma.jsx'
 import Rombos from './Rombos.jsx'
 import Taller from './Taller.jsx'
+
+// Dónde empieza la cámara: más lejos en celular, para que la moto quepa a lo ancho
+const CAMARA_INICIAL = VISTA_INICIAL.map((n) => n * alejar(innerWidth / innerHeight))
 
 // 1 → "01"
 const dosCifras = (numero) => String(numero).padStart(2, '0')
@@ -111,7 +115,7 @@ function App() {
       <Canvas
         shadows="percentage"
         dpr={Math.min(devicePixelRatio, nitidez)} // nunca más nítido que la pantalla
-        camera={{ position: VISTA_INICIAL, fov: 35 }}
+        camera={{ position: CAMARA_INICIAL, fov: 35 }}
         // La cámara también ve la capa del escenario (el taller); el reflejo no
         onCreated={(estado) => {
           estado.camera.layers.enable(CAPA_ESCENARIO)
@@ -140,6 +144,7 @@ function App() {
         {/* Los números solo salen al ver los detalles (y saltan al aparecer) */}
         {zonas && detalle && <Rombos zonas={zonas} activa={activa} onElegir={elegir} />}
         <Camara zona={zona} />
+        <Encuadre detalle={detalle} viendoPieza={zona !== null} />
 
         {/* La cámara da vueltas sola y se detiene mientras ves una pieza o arrastras */}
         <OrbitControls
@@ -149,7 +154,7 @@ function App() {
           autoRotateSpeed={2}
           enablePan={false} // no deja mover la moto fuera del centro
           minDistance={zona ? 1 : 2} // lo más cerca que puedes acercarte (más cerca al ver una pieza)
-          maxDistance={6} // lo más lejos
+          maxDistance={9} // lo más lejos (en celular la cámara necesita más espacio)
           maxPolarAngle={Math.PI * 0.49} // no deja pasar por debajo del piso
         />
       </Canvas>

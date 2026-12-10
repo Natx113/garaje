@@ -397,6 +397,34 @@ button:focus-visible {
 
 /* Celular: datos abajo, en lista */
 @media (max-width: 760px) {
+  .arriba {
+    top: 18px;
+    left: 20px;
+    right: 20px;
+  }
+
+  /* El texto va arriba para dejarle el centro a la moto */
+  .ficha {
+    top: 58px;
+    left: 20px;
+    right: 20px;
+    translate: none;
+    max-width: none;
+  }
+
+  .ficha h1 {
+    margin: 6px 0 8px;
+  }
+
+  .ficha .boton {
+    margin-top: 14px;
+  }
+
+  #volver {
+    top: 52px;
+    left: 20px;
+  }
+
   #sombra {
     background: linear-gradient(180deg, transparent 45%, rgba(7, 7, 7, 0.95) 62%);
   }
@@ -419,11 +447,20 @@ button:focus-visible {
     flex-direction: row-reverse;
     justify-content: space-between;
     align-items: baseline;
+    gap: 12px;
     margin-bottom: 10px;
   }
 
+  #datos dt {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-align: right;
+  }
+
+  /* El valor siempre en una sola línea; si falta espacio, se parte el nombre */
   #datos dd {
-    font-size: 20px;
+    font-size: 18px;
+    white-space: nowrap;
   }
 }
 

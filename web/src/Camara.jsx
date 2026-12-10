@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { CENTRO, VISTA_INICIAL } from './medidas.js'
+import { alejar, CENTRO, VISTA_INICIAL } from './medidas.js'
 import { SIN_MOVIMIENTO } from './zonas.js'
 
 const DURACION = 1500 // milisegundos que tarda el viaje
@@ -34,11 +34,11 @@ function Camara({ zona }) {
     anterior.current = zona
 
     // En pantallas angostas (celular) la cámara se aleja un poco más
-    const alejar = Math.max(1, 1.25 / camara.aspect) ** 0.7
+    const lejos = alejar(camara.aspect)
     const objetivo = zona ? zona.centro.clone() : new THREE.Vector3(...CENTRO)
     const posicion = zona
-      ? objetivo.clone().addScaledVector(zona.direccion, zona.distancia * alejar)
-      : new THREE.Vector3(...VISTA_INICIAL).multiplyScalar(alejar)
+      ? objetivo.clone().addScaledVector(zona.direccion, zona.distancia * lejos)
+      : new THREE.Vector3(...VISTA_INICIAL).multiplyScalar(lejos)
 
     if (SIN_MOVIMIENTO) {
       controles.target.copy(objetivo)
