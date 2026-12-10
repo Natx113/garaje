@@ -1,5 +1,12 @@
 # Cambios
 
+## 2026-12-10 — Modo ligero automático
+- Opción 1 elegida. Medido con la cámara quieta (antes los números variaban según hacia dónde miraba). Por cuadro, de ~31 ms: 3 luces de pared ~7 ms, reflejo de la plataforma ~4 ms, sombras ~3–5 ms, relieve del piso ~2 ms; haz y polvo casi nada (se quedan).
+- Modo ligero: quedan solo la luz de la pared del fondo (`Taller.jsx`), la tapa de la plataforma sin reflejo y el piso sin relieve (`Plataforma.jsx`).
+- `src/Preparar.jsx`: detrás de la pantalla negra mide 3 cuadros (espera a la tarjeta con `readPixels`); si el de en medio pasa de 20 ms, activa el ligero y prepara otra vez. Así no hay tirón a media visita.
+- `src/App.jsx`: estado `ligero`. Si ya está en la nitidez más baja y sigue lenta, también lo activa. `?ligero=1` lo fuerza y `?ligero=0` lo prohíbe (para comparar).
+- Resultado (misma vista): completo ~35 ms (25 cuadros/s), ligero ~16 ms (36 cuadros/s). En la ventana de prueba se activó solo. Lo que más se nota: la plataforma ya no refleja la moto.
+
 ## 2026-12-10 — Rendimiento: entrada y fluidez
 - Opción A elegida: primero barra de carga, luego "Bienvenido" con todo listo.
 - Nuevo `src/Preparar.jsx`: con la moto cargada arma los shaders (`compileAsync`) y dibuja un cuadro de prueba detrás de la pantalla negra; al prender reinicia el reloj para que la cámara no brinque.
