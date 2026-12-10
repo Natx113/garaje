@@ -11,6 +11,7 @@ import { MOTOS } from './motos.js'
 import Plataforma from './Plataforma.jsx'
 import Rombos from './Rombos.jsx'
 import Taller from './Taller.jsx'
+import { SIN_MOVIMIENTO } from './zonas.js'
 
 // Dónde empieza la cámara: más lejos en celular, para que la moto quepa a lo ancho
 const CAMARA_INICIAL = VISTA_INICIAL.map((n) => n * alejar(innerWidth / innerHeight))
@@ -19,7 +20,9 @@ const CAMARA_INICIAL = VISTA_INICIAL.map((n) => n * alejar(innerWidth / innerHei
 const dosCifras = (numero) => String(numero).padStart(2, '0')
 
 function App() {
-  const indice = 0 // moto que se ve (en el paso 9d lo cambiará el selector)
+  const [indice, setIndice] = useState(0) // moto que se ve
+  const [elegida, setElegida] = useState(0) // moto marcada en el selector
+  const [cambiando, setCambiando] = useState(false) // true = una sale rodando y entra otra
   const moto = MOTOS[indice]
   const [zonas, setZonas] = useState(null) // piezas encontradas en la moto
   const [activa, setActiva] = useState(null) // número de la pieza elegida, o null
@@ -34,8 +37,17 @@ function App() {
 
   // Elegir una pieza (con su número o tocándola en la moto)
   const elegir = (i) => {
+    if (cambiando) return
     setDetalle(true)
     setActiva(i)
+  }
+
+  // Elegir otra moto en el selector. Con "menos movimiento" cambia de golpe.
+  const cambiarMoto = (i) => {
+    if (cambiando || i === elegida || !zonas) return
+    setElegida(i)
+    if (SIN_MOVIMIENTO) setIndice(i)
+    else setCambiando(true)
   }
 
   // Volver (o Esc): de una pieza regresa a los números; de los números, al inicio
@@ -67,7 +79,7 @@ function App() {
         </header>
 
         {/* Ficha de la moto, a la izquierda. Se esconde al ver los detalles. */}
-        <section className="ficha" hidden={detalle}>
+        <section className={cambiando ? 'ficha oculta' : 'ficha'} hidden={detalle} inert={cambiando}>
           <p className="chico">{moto.marca}</p>
           <h1 className="titulo">{moto.nombre}</h1>
           <p className="chico">{moto.linea}</p>
@@ -75,6 +87,22 @@ function App() {
             Ver detalles
           </button>
         </section>
+
+        {/* Selector de motos, abajo */}
+        <nav id="selector" aria-label="Elegir moto" hidden={detalle}>
+          {MOTOS.map((m, i) => (
+            // La lista no cambia de orden, así que el número sirve de key
+            <button
+              key={i}
+              type="button"
+              className="boton"
+              aria-pressed={i === elegida}
+              onClick={() => cambiarMoto(i)}
+            >
+              {dosCifras(i + 1)} {m.corto}
+            </button>
+          ))}
+        </nav>
 
         <button type="button" className="boton" id="volver" hidden={!detalle} onClick={volver}>
           Volver
@@ -138,19 +166,27 @@ function App() {
 
         {/* Mientras la moto se descarga, Suspense espera sin romper la página */}
         <Suspense fallback={null}>
-          <Moto activa={activa} onZonas={setZonas} onElegir={elegir} />
+          <Moto
+            activa={activa}
+            onZonas={setZonas}
+            onElegir={elegir}
+            cambiando={cambiando}
+            onSalio={() => setIndice(elegida)} // ya se fue: se cambian los textos
+            onLlego={() => setCambiando(false)}
+          />
         </Suspense>
 
         {/* Los números solo salen al ver los detalles (y saltan al aparecer) */}
         {zonas && detalle && <Rombos zonas={zonas} activa={activa} onElegir={elegir} />}
-        <Camara zona={zona} />
+        <Camara zona={zona} cambiando={cambiando} />
         <Encuadre detalle={detalle} viendoPieza={zona !== null} />
 
         {/* La cámara da vueltas sola y se detiene mientras ves una pieza o arrastras */}
         <OrbitControls
           makeDefault // así Camara.jsx puede moverla
           target={CENTRO} // hacia dónde mira la cámara
-          autoRotate={!detalle} // quieta en detalles, para poder tocar los números
+          enabled={!cambiando} // no se puede arrastrar mientras cambia la moto
+          autoRotate={!detalle && !cambiando} // quieta en detalles, para poder tocar los números
           autoRotateSpeed={2}
           enablePan={false} // no deja mover la moto fuera del centro
           minDistance={zona ? 1 : 2} // lo más cerca que puedes acercarte (más cerca al ver una pieza)

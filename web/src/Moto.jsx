@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { ALTURA } from './medidas.js'
+import Rodar from './Rodar.jsx'
 import { SIN_MOVIMIENTO, ZONAS } from './zonas.js'
 
 // Versión optimizada con gltf-transform: texturas 2048 en WebP, geometría simplificada y comprimida (meshopt).
@@ -110,12 +111,25 @@ function prepararModelo(escena) {
     }]
   })
 
-  return { modelo, zonas }
+  // Un eje en el centro de cada rueda, para que giren cuando la moto rueda
+  const ejes = Object.values(ruedas)
+    .filter((mallas) => mallas.length)
+    .map((mallas) => {
+      const caja = cajaDe(mallas)
+      const eje = new THREE.Group()
+      eje.position.copy(modelo.worldToLocal(caja.getCenter(new THREE.Vector3())))
+      modelo.add(eje)
+      eje.updateMatrixWorld(true)
+      mallas.forEach((malla) => eje.attach(malla)) // attach las deja donde estaban
+      return { eje, lado, radio: caja.getSize(new THREE.Vector3()).y / 2 }
+    })
+
+  return { modelo, zonas, frente, ejes }
 }
 
-function Moto({ activa, onZonas, onElegir }) {
+function Moto({ activa, onZonas, onElegir, cambiando, onSalio, onLlego }) {
   const { scene } = useGLTF(ARCHIVO)
-  const { modelo, zonas } = useMemo(() => prepararModelo(scene), [scene])
+  const { modelo, zonas, frente, ejes } = useMemo(() => prepararModelo(scene), [scene])
 
   // Avisa a App qué piezas encontró
   useEffect(() => onZonas(zonas), [zonas, onZonas])
@@ -142,7 +156,17 @@ function Moto({ activa, onZonas, onElegir }) {
     if (i >= 0) onElegir(i)
   }
 
-  return <primitive object={modelo} onClick={alTocar} />
+  return (
+    <Rodar
+      frente={frente}
+      ruedas={ejes}
+      cambiando={cambiando}
+      onSalio={onSalio}
+      onLlego={onLlego}
+    >
+      <primitive object={modelo} onClick={alTocar} />
+    </Rodar>
+  )
 }
 
 export default Moto

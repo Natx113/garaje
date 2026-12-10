@@ -9,8 +9,9 @@ const DURACION = 1500 // milisegundos que tarda el viaje
 // Arranca y termina despacio, rápida a la mitad
 const suave = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
-// Hace que la cámara viaje a la pieza elegida, o de regreso si no hay ninguna
-function Camara({ zona }) {
+// Hace que la cámara viaje a la pieza elegida, o de regreso si no hay ninguna.
+// También regresa al inicio cuando cambia la moto.
+function Camara({ zona, cambiando }) {
   const controles = useThree((estado) => estado.controls)
   const camara = useThree((estado) => estado.camera)
   const viaje = useRef(null)
@@ -30,7 +31,7 @@ function Camara({ zona }) {
   useEffect(() => {
     if (!controles) return
     // Al abrir la página no hay a dónde regresar
-    if (!zona && !anterior.current) return
+    if (!zona && !anterior.current && !cambiando) return
     anterior.current = zona
 
     // En pantallas angostas (celular) la cámara se aleja un poco más
@@ -61,7 +62,7 @@ function Camara({ zona }) {
       objetivoInicial: controles.target.clone(),
       objetivoFinal: objetivo,
     }
-  }, [zona, controles, camara])
+  }, [zona, cambiando, controles, camara])
 
   useFrame(() => {
     const v = viaje.current
