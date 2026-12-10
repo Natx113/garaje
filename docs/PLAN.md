@@ -12,9 +12,10 @@ Sale del veredicto del consejo (llm-council, en Antigravity), revisado contra el
 - [x] Botón "Hecho por Edgar" con GitHub y WhatsApp (opción A, `Firma.jsx`) — Claude
 
 ## Fase 2 · Arreglar lo que parece roto
-- [ ] Acortar la entrada, hoy 3 s + 2.4 s (`Entrada.jsx`; 3 opciones, cambia un diseño ya aprobado) — Claude
-- [ ] Dejar un solo `<h1>` (`Entrada.jsx`) — Claude
-- [ ] Iluminar mejor la Harley y dar respuesta visual al elegir sus piezas — Claude
+- [x] Acortar la entrada, hoy 3 s + 2.4 s (`Entrada.jsx`; 3 opciones, cambia un diseño ya aprobado) — Claude
+- [x] Dejar un solo `<h1>` (`Entrada.jsx`) — Claude
+- [x] Iluminar mejor la Harley (contraluz) — Claude
+- [ ] Dar respuesta visual al elegir las piezas de la Harley — Claude
 - [ ] Punto "Escape" de la Kawasaki: renombrar o quitar la nota (`motos.js`, `zonas.js`) — Claude
 - [ ] Pantalla de respaldo si falla WebGL — Claude
 - [ ] Si la segunda moto no se descarga, la página queda toda negra: mostrar un aviso — Claude

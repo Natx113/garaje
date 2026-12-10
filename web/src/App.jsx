@@ -363,7 +363,7 @@ function App() {
 
         <Sombras moto={motoLista} />
 
-        <Luces />
+        <Luces oscura={moto.oscura} />
         <Plataforma ligero={ligero} />
         <Taller ligero={ligero} />
 

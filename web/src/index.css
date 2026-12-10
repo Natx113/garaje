@@ -97,16 +97,16 @@ footer a {
 
 /* El texto sale de un desenfoque y se va abriendo.
    will-change le pide a la tarjeta de video que lo anime aparte, para que no se trabe. */
-#entrada h1 {
+#entrada .titulo {
   margin: 0;
   padding: 0 24px;
   font-size: clamp(24px, 4vw, 56px);
   text-align: center;
-  animation: bienvenida 3s ease-in-out both;
+  animation: bienvenida 1.1s ease-in-out both;
   will-change: opacity, filter;
 }
 
-#entrada h1.saliendo {
+#entrada .titulo.saliendo {
   animation: despedida 0.45s var(--curva-salida) forwards;
 }
 
@@ -849,12 +849,29 @@ button:focus-visible {
   footer.oculta,
   #entrada,
   #entrada.fuera,
-  #entrada h1,
-  #entrada h1.saliendo,
+  #entrada .titulo,
+  #entrada .titulo.saliendo,
   #interfaz,
   #interfaz.visible {
     animation: none;
     transition: none;
     filter: none;
   }
+}
+
+/* El texto chico de la ficha va más claro: con la Harley el piso de atrás se ve brillante */
+.ficha .chico {
+  color: #c4c4c1;
+  text-shadow:
+    0 0 4px #000,
+    0 0 12px #000;
+}
+
+/* El crédito también necesita sombra sobre ese piso: la licencia pide que se pueda leer */
+footer {
+  color: #d0d0cd;
+  text-shadow:
+    0 0 3px #000,
+    0 0 6px #000,
+    0 0 10px #000;
 }

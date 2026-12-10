@@ -44,7 +44,7 @@ export function reencender() {
 export function niveles() {
   if (ENCENDIDO.inicio === null) return { focos: 0, ambiente: 0 }
   const tInicio = (performance.now() - ENCENDIDO.inicio) / 1000
-  const base = { focos: arranque(tInicio - 0.4), ambiente: MathUtils.smoothstep(tInicio, 1.2, 2.8) }
+  const base = { focos: arranque(tInicio - 0.1), ambiente: MathUtils.smoothstep(tInicio, 0.3, 1.3) }
 
   if (CAMBIO.fase === 'apagando') {
     const t = (performance.now() - CAMBIO.inicio) / 1000

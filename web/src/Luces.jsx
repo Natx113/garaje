@@ -10,6 +10,10 @@ const FUERZA_FOCO = 21 // intensidad de cada foco ya encendido
 const ENTORNO = 0.9 // qué tanto se reflejan los paneles de luz
 const RELLENO = [0.5, 0.6] // las dos luces suaves
 
+// Una moto negra se pierde en lo oscuro: lleva más reflejos y un contraluz que marca su silueta
+const REFLEJOS_OSCURA = 1.6 // cuántas veces más se reflejan los paneles de luz
+const CONTRALUZ = 1.6 // intensidad de la luz de atrás
+
 // Cada foco va a un lado de la moto: arriba nace la luz y abajo termina
 const DERECHA = new THREE.Vector3(3.2, 0, -3.4).normalize()
 const FOCOS = [-1, 1].map((signo) => {
@@ -150,14 +154,18 @@ function Foco({ arriba, abajo, largo, centro, inclinacion, polvo }) {
   )
 }
 
-function Luces() {
+function Luces({ oscura }) {
   const relleno = useRef([])
+  const contra = useRef()
 
   // Al entrar, el relleno y los reflejos suben junto con el resto del taller
-  useFrame(({ scene }) => {
+  useFrame(({ scene, camera }) => {
     const { ambiente } = niveles()
     relleno.current.forEach((luz, i) => (luz.intensity = RELLENO[i] * ambiente))
-    scene.environmentIntensity = ENTORNO * ambiente
+    scene.environmentIntensity = ENTORNO * (oscura ? REFLEJOS_OSCURA : 1) * ambiente
+    // El contraluz siempre queda detrás de la moto, mires desde donde mires
+    contra.current.position.set(-camera.position.x, 2.2, -camera.position.z)
+    contra.current.intensity = oscura ? CONTRALUZ * ambiente : 0
   })
 
   return (
@@ -165,6 +173,7 @@ function Luces() {
       {FOCOS.map((foco) => (
         <Foco key={foco.signo} {...foco} />
       ))}
+      <directionalLight ref={contra} color="#dfe6ff" intensity={0} />
 
       {/* Dos luces suaves para que la moto no se pierda en lo oscuro (empiezan apagadas) */}
       {[

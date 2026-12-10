@@ -72,6 +72,7 @@ const HARLEY = {
   corto: 'Road King',
   linea: '1,868 cc · 95 HP',
   archivo: '/modelos/harley_road_king.opt.glb',
+  oscura: true, // es negra: necesita luz extra
   giro: Math.PI, // viene de espaldas: media vuelta
   delantera: (n, m) => m === 'vehiclelights128__FR', // luces de adelante
   trasera: (n, m) => m === 'vehiclelights128__RR', // luces de atrás

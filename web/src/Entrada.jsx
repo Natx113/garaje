@@ -1,14 +1,14 @@
 // La entrada, en dos partes:
 // 1) Carga: pantalla negra con una barra. Mientras, se descarga la moto y se prepara la escena.
-// 2) Bienvenida: ya con todo listo sale "Bienvenido al garaje" (3 s) y se prenden las luces.
+// 2) Bienvenida: ya con todo listo sale "Bienvenido al garaje" (1 s) y se prenden las luces.
 // Así el texto no compite con la carga y su animación no se traba.
 import { useEffect, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import { encender } from './encendido.js'
 import { SIN_MOVIMIENTO } from './zonas.js'
 
-const BIENVENIDA = 3000 // milisegundos que dura el texto
-const ESPERA_MENU = 2400 // milisegundos entre que se prenden las luces y aparece el menú
+const BIENVENIDA = 1100 // milisegundos que dura el texto
+const ESPERA_MENU = 1000 // milisegundos entre que se prenden las luces y aparece el menú
 
 // preparada: la moto cargó y la escena está lista.
 // onEncender: avisa que se quita la pantalla negra. onTerminar: avisa que ya puede salir el menú.
@@ -24,7 +24,7 @@ function Entrada({ preparada, onEncender, onTerminar }) {
     setSaltada(true)
   }
 
-  // El texto empieza cuando todo está listo y dura 3 segundos
+  // El texto empieza cuando todo está listo y dura poco más de 1 segundo
   useEffect(() => {
     if (!preparada) return
     const reloj = setTimeout(() => setPaso(true), BIENVENIDA)
@@ -44,7 +44,7 @@ function Entrada({ preparada, onEncender, onTerminar }) {
     <div id="entrada" className={fuera ? 'fuera' : undefined} inert={fuera}>
       {/* Si tocas "Saltar" mientras carga, el texto ya no sale */}
       {preparada && !saltadaAntes && (
-        <h1 className={saltada ? 'titulo saliendo' : 'titulo'}>Bienvenido al garaje</h1>
+        <p className={saltada ? 'titulo saliendo' : 'titulo'}>Bienvenido al garaje</p>
       )}
 
       {/* Barra de carga: una línea que se llena. Llega al 90 % con la descarga;
