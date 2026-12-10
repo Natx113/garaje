@@ -875,3 +875,19 @@ footer {
     0 0 6px #000,
     0 0 10px #000;
 }
+
+/* Aviso cuando una moto no se descarga: arriba del selector */
+#aviso {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: calc(108px + env(safe-area-inset-bottom));
+  padding: 0 24px;
+  text-align: center;
+  line-height: 1.6;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px #000,
+    0 0 8px #000;
+}

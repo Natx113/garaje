@@ -28,10 +28,8 @@ const KAWASAKI = {
     texto: 'Datos oficiales: Ninja ZX-6R 2027',
     enlace: 'https://kawasaki.com.au/en-au/motorcycle/ninja/supersport/ninja-zx-6r/2027-ninja-zx-6r',
   },
-  // Avisos chicos para las piezas que la ficha oficial no describe
-  notas: {
-    Escape: 'La ficha oficial no trae datos del escape. Aquí va la transmisión.',
-  },
+  notas: {}, // avisos chicos bajo los datos de una pieza
+  // La ficha oficial no trae datos del escape, por eso esta moto no tiene ese punto
   // Datos de cada pieza: [nombre del dato, valor]. El nombre de la pieza debe ser igual al de zonas.js.
   datos: {
     Motor: [
@@ -39,6 +37,8 @@ const KAWASAKI = {
       ['Potencia a 13,000 rpm', '124 PS'],
       ['Con Ram Air', '129 PS'],
       ['Torque a 11,000 rpm', '69 Nm'],
+      ['Caja de cambios', '6 velocidades'],
+      ['Transmisión final', 'Cadena'],
     ],
     Tanque: [
       ['Capacidad', '17 L'],
@@ -49,10 +49,6 @@ const KAWASAKI = {
       ['Altura del asiento', '830 mm'],
       ['Distancia entre ejes', '1,400 mm'],
       ['Altura sobre el piso', '130 mm'],
-    ],
-    Escape: [
-      ['Caja de cambios', '6 velocidades'],
-      ['Transmisión final', 'Cadena'],
     ],
     Rueda: [
       ['Llanta delantera', '120/70 ZR17'],

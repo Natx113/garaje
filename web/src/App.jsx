@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
+import { OrbitControls, PerformanceMonitor, useGLTF } from '@react-three/drei'
+import Atrapa from './Atrapa.jsx'
 import Camara from './Camara.jsx'
 import Encuadre from './Encuadre.jsx'
 import { apagar, reencender, TIEMPO_APAGADO, TIEMPO_OSCURO, TIEMPO_REENCENDIDO } from './encendido.js'
@@ -38,6 +39,7 @@ const LIGERO_FORZADO = new URLSearchParams(location.search).get('ligero')
 // 1 → "01"
 const dosCifras = (numero) => String(numero).padStart(2, '0')
 const SALIDA_DATOS = SIN_MOVIMIENTO ? 0 : 380
+const DURA_AVISO = 6000 // milisegundos que se ve el aviso de que una moto no cargó
 
 function App() {
   const [indice, setIndice] = useState(0) // moto que se ve
@@ -46,6 +48,8 @@ function App() {
   const [oscuroListo, setOscuroListo] = useState(false) // true cuando ya pasó el mínimo a oscuras
   const [motoLista, setMotoLista] = useState(null) // índice de la moto montada y lista para dibujarse
   const cambiando = faseCambio !== null // true mientras cambian luces y moto
+  const [fallida, setFallida] = useState(null) // nombre de la moto que no se pudo descargar
+  const motoBuena = useRef(null) // última moto que sí cargó
   const moto = MOTOS[indice]
   const [zonas, setZonas] = useState(null) // piezas encontradas en la moto
   const [activa, setActiva] = useState(null) // número de la pieza elegida, o null
@@ -133,7 +137,26 @@ function App() {
   const prepararListo = useCallback(() => setPreparada(true), [])
   const encenderEscena = useCallback(() => setEncendida(true), [])
   const activarLigero = useCallback(() => setLigero(true), [])
-  const avisarMotoLista = useCallback((i) => setMotoLista(i), [])
+  const avisarMotoLista = useCallback((i) => {
+    motoBuena.current = i
+    setMotoLista(i)
+  }, [])
+
+  // Si una moto no se descarga, regresa a la anterior y avisa
+  const alFallar = (rota) => {
+    useGLTF.clear(rota.archivo) // olvida el intento fallido, para poder intentar otra vez
+    const anterior = motoBuena.current
+    if (anterior === null) return // falló la primera: la entrada ya muestra su aviso
+    setFallida(rota.corto)
+    setElegida(anterior)
+    setIndice(anterior)
+  }
+
+  useEffect(() => {
+    if (!fallida) return
+    const reloj = setTimeout(() => setFallida(null), DURA_AVISO)
+    return () => clearTimeout(reloj)
+  }, [fallida])
 
   // Pasos del cambio de moto: apaga luces -> cambia a oscuras -> enciende cuando la nueva está lista
   useEffect(() => {
@@ -186,6 +209,7 @@ function App() {
   // Elegir otra moto en el selector. Con "menos movimiento" cambia de golpe.
   const cambiarMoto = (i) => {
     if (cambiando || i === elegida || !zonas) return
+    setFallida(null)
     setElegida(i)
     if (SIN_MOVIMIENTO) {
       setIndice(i)
@@ -274,6 +298,11 @@ function App() {
             </button>
           ))}
         </nav>
+
+        {/* Esta línea siempre está, para que el lector de pantalla lea el aviso */}
+        <p id="aviso" className="chico claro" role="alert">
+          {fallida && !detalle && `No se pudo cargar la ${fallida}. Tócala para intentar otra vez.`}
+        </p>
 
         <button
           ref={botonVolver}
@@ -369,14 +398,17 @@ function App() {
 
         {/* Mientras la moto se descarga, Suspense espera sin romper la página */}
         <Suspense fallback={null}>
-          <Moto
-            moto={moto}
-            indice={indice}
-            activa={activa}
-            onZonas={setZonas}
-            onElegir={elegir}
-            onLista={avisarMotoLista}
-          />
+          {/* Atrapa: si la descarga falla, la página no se rompe. key lo reinicia con cada moto */}
+          <Atrapa key={moto.archivo} onFallo={() => alFallar(moto)}>
+            <Moto
+              moto={moto}
+              indice={indice}
+              activa={activa}
+              onZonas={setZonas}
+              onElegir={elegir}
+              onLista={avisarMotoLista}
+            />
+          </Atrapa>
         </Suspense>
 
         {/* Deja todo listo detrás de la barra de carga */}

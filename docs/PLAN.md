@@ -15,10 +15,10 @@ Sale del veredicto del consejo (llm-council, en Antigravity), revisado contra el
 - [x] Acortar la entrada, hoy 3 s + 2.4 s (`Entrada.jsx`; 3 opciones, cambia un diseño ya aprobado) — Claude
 - [x] Dejar un solo `<h1>` (`Entrada.jsx`) — Claude
 - [x] Iluminar mejor la Harley (contraluz) — Claude
-- [ ] Dar respuesta visual al elegir las piezas de la Harley — Claude
-- [ ] Punto "Escape" de la Kawasaki: renombrar o quitar la nota (`motos.js`, `zonas.js`) — Claude
+- [x] Dar respuesta visual al elegir las piezas de la Harley — Claude
+- [x] Quitar el punto "Escape" de la Kawasaki; caja y cadena pasan a Motor (`motos.js`, `Moto.jsx`) — Claude
 - [ ] Pantalla de respaldo si falla WebGL — Claude
-- [ ] Si la segunda moto no se descarga, la página queda toda negra: mostrar un aviso — Claude
+- [x] Si una moto no se descarga, regresa a la anterior y muestra un aviso (`Atrapa.jsx`) — Claude
 
 ## Fase 3 · Acabados (puede ir en paralelo)
 Antigravity solo toca estos archivos:

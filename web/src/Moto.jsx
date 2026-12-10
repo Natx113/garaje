@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -8,6 +8,8 @@ import { SIN_MOVIMIENTO, ZONAS } from './zonas.js'
 const CRISTALES = ['Windshield', 'Headlight Cover', 'Taillight Cover']
 const LARGO = 2.3
 const CERCA = 0.35 // qué tan cerca de un punto hay que tocar para elegirlo (motos con "puntos")
+const LUZ_PIEZA = 5// fuerza de la luz sobre la pieza elegida (motos con "puntos")
+const SEPARACION = 0.4 // a qué distancia de la pieza se pone esa luz, en metros
 
 // Solo para la Kawasaki: el modelo trae todos sus materiales transparentes y las piezas se atraviesan.
 // Aquí solo dejamos transparentes los cristales y las calcomanías.
@@ -111,7 +113,8 @@ function prepararModelo(escena, moto) {
   const zonas = ZONAS.flatMap((zona, i) => {
     const mallas = mallasDe[i]
     const punto = moto.puntos?.[zona.nombre]
-    if (!mallas.length && !punto) return []
+    // Si la moto no tiene datos de una pieza, no se le pone número
+    if (!moto.datos[zona.nombre] || (!mallas.length && !punto)) return []
     let centro
     let mitad // medio ancho de la pieza
     if (punto) {
@@ -172,11 +175,18 @@ function Moto({ moto, indice, activa, onZonas, onElegir, onLista }) {
     return () => mallas.forEach((malla) => malla.material.emissive.setScalar(0))
   }, [activa, zonas])
 
-  // La pieza elegida brilla suave, como si respirara
+  // La pieza elegida brilla suave, como si respirara.
+  // Las motos con puntos no tienen las piezas separadas: en vez de eso se les acerca una luz.
+  const luz = useRef(null)
   useFrame(() => {
-    if (activa === null) return
-    const brillo = SIN_MOVIMIENTO ? 0.012 : 0.012 + Math.sin(performance.now() / 350) * 0.008
-    zonas[activa].mallas.forEach((malla) => malla.material.emissive.setScalar(brillo))
+    const zona = activa === null ? null : zonas[activa]
+    const onda = SIN_MOVIMIENTO ? 0 : Math.sin(performance.now() / 350)
+    // La luz siempre existe (apagada con 0): agregarla y quitarla trabaría la imagen
+    luz.current.intensity = zona && moto.puntos ? LUZ_PIEZA * (1 + onda * 0.45) : 0
+    if (!zona) return
+    // Del lado desde donde la mira la cámara
+    luz.current.position.copy(zona.centro).addScaledVector(zona.direccion, SEPARACION)
+    zona.mallas.forEach((malla) => malla.material.emissive.setScalar(0.012 + onda * 0.008))
   })
 
   // Clic en una pieza (si arrastraste para girar, no cuenta como clic)
@@ -189,7 +199,12 @@ function Moto({ moto, indice, activa, onZonas, onElegir, onLista }) {
     if (i >= 0) onElegir(i)
   }
 
-  return <primitive object={modelo} onClick={alTocar} />
+  return (
+    <>
+      <primitive object={modelo} onClick={alTocar} />
+      <pointLight ref={luz} color="#ffd9a8" intensity={0} distance={1.6} />
+    </>
+  )
 }
 
 export default Moto
