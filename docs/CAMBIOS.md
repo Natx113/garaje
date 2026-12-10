@@ -1,5 +1,28 @@
 # Cambios
 
+## 2026-12-10 — Datos oficiales de la Harley
+- `src/motos.js`: `datos` y `fuente` de la Harley, año 2025, desde el PDF oficial (copia en `docs/ficha-harley.md`, revisada contra el PDF).
+- Verificado: `npm run lint` y `npm run build` pasan; en el navegador se vio la pieza Motor.
+
+## 2026-12-10 — Segunda moto: Harley Road King
+- `src/motos.js`: cada moto trae su archivo, cómo saber cuál es su frente y, si sus piezas no tienen nombre, los 6 puntos marcados a mano (`puntos`). Lista: Kawasaki y Harley (ya no hay repetidas).
+- `src/Moto.jsx`: carga el archivo de cada moto; en la Harley elige el punto más cercano al tocar (sus piezas están agrupadas por material, así que no brillan al elegirlas). La Harley se gira media vuelta.
+- `src/App.jsx`: si una pieza no tiene datos lo dice, y la fuente solo sale si existe.
+- La Harley todavía no tiene datos oficiales.
+- Verificado: `npm run lint` y `npm run build` pasan; en el navegador se probó el cambio entre motos y los puntos Motor, Faro y Escape.
+
+## 2026-12-10 — Compresión del modelo Harley Road King
+- Comprimido `modelos/harley-davidson_flhrxs_road_king_special.glb` en `web/public/modelos/harley_road_king.opt.glb` con `@gltf-transform/cli@4.5.1` (`--join false --flatten false --instance false --palette false --simplify true --texture-size 2048 --texture-compress webp --compress meshopt`), conservando nombres de nodos y materiales y sin modificar el original.
+- Tamaño: de 13.83 MB (13,827,060 bytes) a 2.94 MB (2,941,724 bytes).
+
+## 2026-12-10 — Cambio de moto apagando las luces
+- Se quitó la animación de rodar (`src/Rodar.jsx` borrado) y se reemplazó por apagado y reencendido de luces al elegir otra moto (ritmo: apaga 0.25 s, a oscuras mínimo 0.25 s esperando a que la moto nueva esté lista, y enciende con un solo titubeo en 0.5 s).
+- `src/encendido.js`: nuevos `apagar()`, `reencender()` y tiempos exportados para que `niveles()` controle focos y ambiente al cambiar de moto, sin tocar el encendido del inicio.
+- `src/App.jsx`: `cambiarMoto()` ahora coordina las fases (`apagando`, `oscuro`, `reencendiendo`), cambia moto y textos a oscuras y espera un cuadro con la moto lista antes de volver a encender; bloquea selector y arrastre mientras cambia; con `SIN_MOVIMIENTO` cambia de golpe sin parpadeo.
+- `src/Moto.jsx`: quitado `Rodar`, las props `onSalio`/`onLlego` y los ejes de las ruedas; agregado aviso `onLista(indice)` cuando la moto ya está montada.
+- `src/Camara.jsx` y `src/Sombras.jsx`: la cámara vuelve directo a la vista inicial cuando cambia la moto (a oscuras) y las sombras solo se recalculan al inicio o cuando llega una moto nueva.
+- Verificado con `npm run lint` y `npm run build` en `web/` (ambos pasan sin errores).
+
 ## 2026-12-10 — Modo ligero automático
 - Opción 1 elegida. Medido con la cámara quieta (antes los números variaban según hacia dónde miraba). Por cuadro, de ~31 ms: 3 luces de pared ~7 ms, reflejo de la plataforma ~4 ms, sombras ~3–5 ms, relieve del piso ~2 ms; haz y polvo casi nada (se quedan).
 - Modo ligero: quedan solo la luz de la pared del fondo (`Taller.jsx`), la tapa de la plataforma sin reflejo y el piso sin relieve (`Plataforma.jsx`).
