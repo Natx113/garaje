@@ -1,5 +1,18 @@
 # Cambios
 
+## 2026-12-10 — Selector de motos (paso 9d)
+- Opción A elegida: botones con nombre abajo, como la maqueta.
+- `src/motos.js`: la Kawasaki está en una constante y se repite 3 veces en `MOTOS`; nuevo campo `corto` (texto del botón).
+- Nuevo `src/Rodar.jsx`: espera 1.2 s, la moto sale hacia adelante (1.3 s) y entra por atrás (1.3 s).
+- `src/Moto.jsx`: usa `Rodar` y crea un eje en cada rueda para que giren.
+- `src/App.jsx`: estados `indice`, `elegida` y `cambiando`. Durante el cambio se esconde la ficha y no se puede arrastrar. Con "menos movimiento" cambia de golpe.
+- `src/Camara.jsx`: regresa a la vista inicial al cambiar de moto.
+
+## 2026-12-10 — Vista en celular y ventanas medianas (paso 9d)
+- Nuevo `src/Encuadre.jsx`: corre la imagen para que el texto no tape la moto (a los lados en computadora, arriba o abajo en celular).
+- `src/medidas.js`: `alejar()` (la cámara se aleja en pantallas angostas) y `esCelular()` (760 px o menos). `maxDistance` de la cámara subió de 6 a 9.
+- `src/index.css`: en celular la ficha va arriba y cada valor de las piezas cabe en una línea.
+
 ## 2026-12-10 — Entrada con encendido de luces (paso 9c)
 - Opción A elegida: igual que la maqueta, con las luces controladas dentro de la escena 3D.
 - Nuevo `src/encendido.js`: guarda cuándo empezó el encendido; `niveles()` da `focos` (con titubeo) y `ambiente` (de 0 a 1). Saltar adelanta 2.2 s; con "menos movimiento" todo queda encendido de inmediato.
