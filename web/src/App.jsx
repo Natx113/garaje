@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Loader, OrbitControls, PerformanceMonitor } from '@react-three/drei'
+import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import Camara from './Camara.jsx'
+import Entrada from './Entrada.jsx'
 import Luces from './Luces.jsx'
 import { CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
 import Moto from './Moto.jsx'
@@ -21,6 +22,11 @@ function App() {
   const zona = zonas?.[activa] ?? null
   const [detalle, setDetalle] = useState(false) // true = se ven los números de las piezas
   const [nitidez, setNitidez] = useState(1.5) // pixeles por cada pixel de pantalla (de 0.6 a 1.5)
+  const [entrando, setEntrando] = useState(true) // true = todavía se ve la entrada
+
+  // La entrada avisa que ya puede salir el menú.
+  // useCallback la deja siempre igual, para que la entrada no se reinicie.
+  const terminarEntrada = useCallback(() => setEntrando(false), [])
 
   // Elegir una pieza (con su número o tocándola en la moto)
   const elegir = (i) => {
@@ -30,6 +36,7 @@ function App() {
 
   // Volver (o Esc): de una pieza regresa a los números; de los números, al inicio
   const volver = () => {
+    if (entrando) return
     if (activa !== null) setActiva(null)
     else setDetalle(false)
   }
@@ -45,53 +52,60 @@ function App() {
 
   return (
     <main>
-      {/* Arriba: nombre del sitio a la izquierda, número de moto a la derecha */}
-      <header className="arriba">
-        <p className="chico claro">El Garaje</p>
-        <p className="chico" aria-label={`Moto ${indice + 1} de ${MOTOS.length}`}>
-          {dosCifras(indice + 1)} / {dosCifras(MOTOS.length)}
-        </p>
-      </header>
+      {/* Todo el menú. Aparece despacio cuando termina la entrada. */}
+      <div id="interfaz" className={entrando ? undefined : 'visible'} inert={entrando}>
+        {/* Arriba: nombre del sitio a la izquierda, número de moto a la derecha */}
+        <header className="arriba">
+          <p className="chico claro">El Garaje</p>
+          <p className="chico" aria-label={`Moto ${indice + 1} de ${MOTOS.length}`}>
+            {dosCifras(indice + 1)} / {dosCifras(MOTOS.length)}
+          </p>
+        </header>
 
-      {/* Ficha de la moto, a la izquierda. Se esconde al ver los detalles. */}
-      <section className="ficha" hidden={detalle}>
-        <p className="chico">{moto.marca}</p>
-        <h1 className="titulo">{moto.nombre}</h1>
-        <p className="chico">{moto.linea}</p>
-        <button type="button" className="boton principal" onClick={() => setDetalle(true)}>
-          Ver detalles
+        {/* Ficha de la moto, a la izquierda. Se esconde al ver los detalles. */}
+        <section className="ficha" hidden={detalle}>
+          <p className="chico">{moto.marca}</p>
+          <h1 className="titulo">{moto.nombre}</h1>
+          <p className="chico">{moto.linea}</p>
+          <button type="button" className="boton principal" onClick={() => setDetalle(true)}>
+            Ver detalles
+          </button>
+        </section>
+
+        <button type="button" className="boton" id="volver" hidden={!detalle} onClick={volver}>
+          Volver
         </button>
-      </section>
 
-      <button type="button" className="boton" id="volver" hidden={!detalle} onClick={volver}>
-        Volver
-      </button>
+        {detalle && !zona && (
+          <p className="chico" id="ayuda">
+            Toca un número
+          </p>
+        )}
 
-      {detalle && !zona && <p className="chico" id="ayuda">Toca un número</p>}
-
-      {/* Datos de la pieza elegida, a la derecha y sin caja.
+        {/* Datos de la pieza elegida, a la derecha y sin caja.
           key hace que la animación de entrada se repita al cambiar de pieza. */}
-      {zona && (
-        <>
-          <div id="sombra" />
-          <section id="datos" key={zona.nombre} aria-live="polite">
-            <p className="chico">{dosCifras(activa + 1)}</p>
-            <h2 className="titulo">{zona.nombre}</h2>
-            <dl>
-              {(moto.datos[zona.nombre] ?? []).map(([nombre, valor]) => (
-                <div key={nombre}>
-                  <dt>{nombre}</dt>
-                  <dd>{valor}</dd>
-                </div>
-              ))}
-            </dl>
-            {moto.notas[zona.nombre] && <p className="nota">{moto.notas[zona.nombre]}</p>}
-            <a className="chico fuente" href={moto.fuente.enlace} target="_blank" rel="noreferrer">
-              {moto.fuente.texto}
-            </a>
-          </section>
-        </>
-      )}
+        {zona && (
+          <>
+            <div id="sombra" />
+            <section id="datos" key={zona.nombre} aria-live="polite">
+              <p className="chico">{dosCifras(activa + 1)}</p>
+              <h2 className="titulo">{zona.nombre}</h2>
+              <dl>
+                {(moto.datos[zona.nombre] ?? []).map(([nombre, valor]) => (
+                  <div key={nombre}>
+                    <dt>{nombre}</dt>
+                    <dd>{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+              {moto.notas[zona.nombre] && <p className="nota">{moto.notas[zona.nombre]}</p>}
+              <a className="chico fuente" href={moto.fuente.enlace} target="_blank" rel="noreferrer">
+                {moto.fuente.texto}
+              </a>
+            </section>
+          </>
+        )}
+      </div>
 
       {/* Canvas crea la escena: el "cuarto" donde vive todo lo 3D */}
       <Canvas
@@ -140,9 +154,6 @@ function App() {
         />
       </Canvas>
 
-      {/* Barra de carga */}
-      <Loader />
-
       {/* Crédito obligatorio por la licencia del modelo */}
       <footer>
         <a href={moto.credito.enlace} target="_blank" rel="noreferrer">
@@ -153,6 +164,9 @@ function App() {
           {moto.credito.licencia}
         </a>
       </footer>
+
+      {/* Pantalla negra del principio (va al final para quedar encima) */}
+      <Entrada lista={zonas !== null} onTerminar={terminarEntrada} />
     </main>
   )
 }

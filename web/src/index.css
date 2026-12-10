@@ -27,6 +27,99 @@ footer a {
   color: inherit;
 }
 
+/* ---------- Entrada (de la maqueta) ---------- */
+/* El menú aparece despacio cuando termina la entrada */
+#interfaz {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1s,
+    visibility 1s;
+}
+
+#interfaz.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Pantalla negra encima de todo */
+#entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #000;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+}
+
+#entrada.fuera {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* El texto sale de un desenfoque y se va abriendo.
+   will-change le pide a la tarjeta de video que lo anime aparte, para que no se trabe. */
+#entrada h1 {
+  margin: 0;
+  padding: 0 24px;
+  font-size: clamp(24px, 4vw, 56px);
+  text-align: center;
+  animation: bienvenida 3s ease-in-out both;
+  will-change: opacity, filter;
+}
+
+@keyframes bienvenida {
+  0% {
+    opacity: 0;
+    filter: blur(18px);
+    letter-spacing: 0.02em;
+  }
+  25%,
+  72% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(10px);
+    letter-spacing: 0.16em;
+  }
+}
+
+/* Barra de carga: una línea delgada que se llena de izquierda a derecha */
+#carga {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 30%;
+  height: 1px;
+  background: #222;
+}
+
+#carga i {
+  display: block;
+  height: 100%;
+  background: #f5f5f3;
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+
+#error {
+  position: absolute;
+  bottom: 20%;
+  padding: 0 24px;
+  text-align: center;
+}
+
+#saltar {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+}
+
 /* ---------- Textos (copiados de la maqueta) ---------- */
 /* Letra ancha y en mayúsculas para los nombres grandes */
 .titulo {
@@ -337,7 +430,13 @@ button:focus-visible {
 /* Con "menos movimiento" activado, nada salta */
 @media (prefers-reduced-motion: reduce) {
   .rombo span,
-  #datos {
+  #datos,
+  #entrada h1 {
     animation: none;
+  }
+
+  #entrada,
+  #interfaz {
+    transition: none;
   }
 }
