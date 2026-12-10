@@ -5,7 +5,9 @@ import * as THREE from 'three'
 import { ALTURA } from './medidas.js'
 import { SIN_MOVIMIENTO, ZONAS } from './zonas.js'
 
-const ARCHIVO = '/modelos/kawasaki_ninja_zx-6r.glb'
+// Versión optimizada con gltf-transform: texturas 2048 en WebP, geometría simplificada y comprimida (meshopt).
+// 25.6 MB → 3.1 MB. El original (.glb sin "opt") se queda para comparar.
+const ARCHIVO = '/modelos/kawasaki_ninja_zx-6r.opt.glb'
 const CRISTALES = ['Windshield', 'Headlight Cover', 'Taillight Cover']
 const LARGO = 2.3
 

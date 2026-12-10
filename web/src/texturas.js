@@ -8,13 +8,13 @@ export const azar = () => (semilla = (semilla * 16807) % 2147483647) / 214748364
 const gris = (v, a = 1) => `rgba(${v},${v},${v},${a})`
 
 // Crea un lienzo cuadrado, dibuja en él y lo convierte en textura
-function textura(dibujar, repetir = 1) {
+function textura(dibujar, repetirX = 1, repetirY = repetirX) {
   const lienzo = document.createElement('canvas')
   lienzo.width = lienzo.height = 512
   dibujar(lienzo.getContext('2d'), 512)
   const t = new THREE.CanvasTexture(lienzo)
   t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.repeat.set(repetir, repetir)
+  t.repeat.set(repetirX, repetirY)
   t.anisotropy = 8
   return t
 }
@@ -52,5 +52,31 @@ function torneado(c, n) {
   }
 }
 
+// Metal cepillado: rayitas horizontales, para las paredes y el acero
+function cepillado(c, n) {
+  c.fillStyle = gris(165)
+  c.fillRect(0, 0, n, n)
+  for (let i = 0; i < 2600; i++) {
+    c.fillStyle = gris(azar() > 0.5 ? 255 : 60, 0.12)
+    c.fillRect(azar() * n - 100, azar() * n, 60 + azar() * 260, 1)
+  }
+}
+
+// Lámina perforada del tablero de herramientas
+function perforado(c, n) {
+  c.fillStyle = gris(255)
+  c.fillRect(0, 0, n, n)
+  c.fillStyle = gris(20)
+  for (let x = 16; x < n; x += 32) {
+    for (let y = 16; y < n; y += 32) {
+      c.beginPath()
+      c.arc(x, y, 5, 0, Math.PI * 2)
+      c.fill()
+    }
+  }
+}
+
 export const texturaConcreto = textura(concreto, 7)
 export const texturaTorneado = textura(torneado)
+export const texturaCepillado = textura(cepillado, 2)
+export const texturaPerforado = textura(perforado, 9, 4)

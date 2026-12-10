@@ -57,7 +57,7 @@ function Plataforma() {
           roughnessMap={texturaTorneado}
           bumpMap={texturaTorneado}
           bumpScale={0.35}
-          resolution={768} // nitidez del reflejo
+          resolution={512} // nitidez del reflejo; va desenfocado, así que más no se nota y cuesta
           blur={[120, 40]} // desenfoque, como metal pulido
           mixBlur={0.8}
           mixStrength={25} // qué tan fuerte se ve el reflejo

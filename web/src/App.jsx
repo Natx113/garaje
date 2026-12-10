@@ -1,17 +1,19 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Loader, OrbitControls } from '@react-three/drei'
+import { Loader, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import Camara from './Camara.jsx'
 import Luces from './Luces.jsx'
-import { CENTRO, VISTA_INICIAL } from './medidas.js'
+import { CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
 import Moto from './Moto.jsx'
 import Plataforma from './Plataforma.jsx'
 import Rombos from './Rombos.jsx'
+import Taller from './Taller.jsx'
 
 function App() {
   const [zonas, setZonas] = useState(null) // piezas encontradas en la moto
   const [activa, setActiva] = useState(null) // número de la pieza elegida, o null
   const zona = zonas?.[activa] ?? null
+  const [nitidez, setNitidez] = useState(1.5) // pixeles por cada pixel de pantalla (de 0.6 a 1.5)
 
   // La tecla Esc regresa a ver toda la moto
   useEffect(() => {
@@ -31,13 +33,29 @@ function App() {
       </button>
 
       {/* Canvas crea la escena: el "cuarto" donde vive todo lo 3D */}
-      <Canvas shadows="percentage" dpr={[1, 1.5]} camera={{ position: VISTA_INICIAL, fov: 35 }}>
+      <Canvas
+        shadows="percentage"
+        dpr={Math.min(devicePixelRatio, nitidez)} // nunca más nítido que la pantalla
+        camera={{ position: VISTA_INICIAL, fov: 35 }}
+        // La cámara también ve la capa del escenario (el taller); el reflejo no
+        onCreated={(estado) => {
+          estado.camera.layers.enable(CAPA_ESCENARIO)
+        }}
+      >
         {/* Fondo casi negro y niebla que esconde la orilla del piso */}
         <color attach="background" args={['#070707']} />
         <fog attach="fog" args={['#070707', 8, 20]} />
 
+        {/* Nitidez que se ajusta sola: si la computadora no alcanza, dibuja menos pixeles.
+            "factor" va de 0 (va lenta) a 1 (va sobrada). Si sube y baja mucho, se queda en lo más bajo. */}
+        <PerformanceMonitor
+          onChange={({ factor }) => setNitidez(Math.round((0.6 + 0.9 * factor) * 10) / 10)}
+          onFallback={() => setNitidez(0.6)}
+        />
+
         <Luces />
         <Plataforma />
+        <Taller />
 
         {/* Mientras la moto se descarga, Suspense espera sin romper la página */}
         <Suspense fallback={null}>
