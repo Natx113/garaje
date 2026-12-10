@@ -1,7 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { ALTURA } from './medidas.js'
+import { SIN_MOVIMIENTO, ZONAS } from './zonas.js'
 
 const ARCHIVO = '/modelos/kawasaki_ninja_zx-6r.glb'
 const CRISTALES = ['Windshield', 'Headlight Cover', 'Taillight Cover']
@@ -45,12 +47,20 @@ function corregirMaterial(malla) {
   malla.receiveShadow = !material.transparent
 }
 
-// Corrige materiales, ajusta el tamaño y para la moto sobre la plataforma
+// Corrige materiales, ajusta el tamaño, para la moto sobre la plataforma
+// y encuentra las piezas que se pueden tocar
 function prepararModelo(escena) {
   const modelo = escena.clone(true)
+  const mallasDe = ZONAS.map(() => [])
+  const ruedas = { 'Front Wheel': [], 'Rear Wheel': [] }
 
   modelo.traverse((objeto) => {
-    if (objeto.isMesh) corregirMaterial(objeto)
+    if (!objeto.isMesh) return
+    const pieza = objeto.parent.userData.name ?? objeto.parent.name
+    const i = ZONAS.findIndex((zona) => zona.es(pieza, objeto.material.name))
+    if (i >= 0) mallasDe[i].push(objeto)
+    ruedas[pieza]?.push(objeto)
+    corregirMaterial(objeto)
   })
 
   const medida = new THREE.Box3().setFromObject(modelo).getSize(new THREE.Vector3())
@@ -62,15 +72,76 @@ function prepararModelo(escena) {
   modelo.position.x -= centro.x
   modelo.position.y += ALTURA - caja.min.y
   modelo.position.z -= centro.z
+  modelo.updateMatrixWorld(true)
 
-  return modelo
+  // Hacia dónde apunta la moto: de la rueda trasera a la delantera
+  const cajaDe = (mallas) => {
+    const caja = new THREE.Box3()
+    mallas.forEach((malla) => caja.expandByObject(malla))
+    return caja
+  }
+  const frente = new THREE.Vector3(1, 0, 0)
+  if (ruedas['Front Wheel'].length && ruedas['Rear Wheel'].length) {
+    const delantera = cajaDe(ruedas['Front Wheel']).getCenter(new THREE.Vector3())
+    const trasera = cajaDe(ruedas['Rear Wheel']).getCenter(new THREE.Vector3())
+    frente.subVectors(delantera, trasera).setY(0).normalize()
+  }
+  const lado = new THREE.Vector3().crossVectors(frente, new THREE.Vector3(0, 1, 0))
+
+  const zonas = ZONAS.flatMap((zona, i) => {
+    const mallas = mallasDe[i]
+    if (!mallas.length) return []
+    const caja = cajaDe(mallas)
+    const direccion = new THREE.Vector3()
+      .addScaledVector(frente, zona.frente)
+      .addScaledVector(lado, zona.lado)
+      .setY(zona.altura)
+      .normalize()
+    return [{
+      nombre: zona.nombre,
+      campos: zona.campos,
+      mallas,
+      centro: caja.getCenter(new THREE.Vector3()),
+      direccion, // desde dónde la mira la cámara
+      distancia: zona.distancia * 1.3,
+      lado,
+      mitad: Math.abs(caja.getSize(new THREE.Vector3()).dot(lado)) / 2, // medio ancho de la pieza
+    }]
+  })
+
+  return { modelo, zonas }
 }
 
-function Moto() {
+function Moto({ activa, onZonas, onElegir }) {
   const { scene } = useGLTF(ARCHIVO)
-  const modelo = useMemo(() => prepararModelo(scene), [scene])
+  const { modelo, zonas } = useMemo(() => prepararModelo(scene), [scene])
 
-  return <primitive object={modelo} />
+  // Avisa a App qué piezas encontró
+  useEffect(() => onZonas(zonas), [zonas, onZonas])
+
+  // Al dejar una pieza, se le quita el brillo
+  useEffect(() => {
+    if (activa === null) return
+    const mallas = zonas[activa].mallas
+    return () => mallas.forEach((malla) => malla.material.emissive.setScalar(0))
+  }, [activa, zonas])
+
+  // La pieza elegida brilla suave, como si respirara
+  useFrame(() => {
+    if (activa === null) return
+    const brillo = SIN_MOVIMIENTO ? 0.012 : 0.012 + Math.sin(performance.now() / 350) * 0.008
+    zonas[activa].mallas.forEach((malla) => malla.material.emissive.setScalar(brillo))
+  })
+
+  // Clic en una pieza (si arrastraste para girar, no cuenta como clic)
+  const alTocar = (evento) => {
+    evento.stopPropagation()
+    if (evento.delta > 6) return
+    const i = zonas.findIndex((zona) => zona.mallas.includes(evento.object))
+    if (i >= 0) onElegir(i)
+  }
+
+  return <primitive object={modelo} onClick={alTocar} />
 }
 
 export default Moto
