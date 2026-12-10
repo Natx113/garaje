@@ -17,7 +17,7 @@ Sale del veredicto del consejo (llm-council, en Antigravity), revisado contra el
 - [x] Iluminar mejor la Harley (contraluz) — Claude
 - [x] Dar respuesta visual al elegir las piezas de la Harley — Claude
 - [x] Quitar el punto "Escape" de la Kawasaki; caja y cadena pasan a Motor (`motos.js`, `Moto.jsx`) — Claude
-- [ ] Pantalla de respaldo si falla WebGL — Claude
+- [x] Pantalla de respaldo si falla WebGL, con contacto (`SinTresD.jsx`) — Claude
 - [x] Si una moto no se descarga, regresa a la anterior y muestra un aviso (`Atrapa.jsx`) — Claude
 
 ## Fase 3 · Acabados (puede ir en paralelo)

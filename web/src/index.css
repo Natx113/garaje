@@ -891,3 +891,48 @@ footer {
     0 0 3px #000,
     0 0 8px #000;
 }
+
+/* Pantalla para equipos sin 3D */
+#sin3d {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  background: #070707;
+  color: #c4c4c1;
+}
+
+#sin3d p {
+  margin: 0;
+}
+
+#sin3d h1 {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(26px, 6vw, 44px);
+  font-stretch: 125%;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+
+#sin3d .autor {
+  margin-top: 32px;
+}
+
+#sin3d .enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+#sin3d a {
+  text-decoration: none;
+}

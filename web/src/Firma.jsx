@@ -1,14 +1,7 @@
 // El botón "Hecho por Edgar" de arriba y el panel que abre.
 // Usa <dialog>, que ya trae lo difícil: se cierra con Esc y el teclado no se sale del panel.
 import { useRef } from 'react'
-
-const NOMBRE = 'Edgar'
-
-// Enlaces públicos: los ve cualquiera que entre a la página.
-const ENLACES = [
-  { texto: 'GitHub', direccion: 'https://github.com/Natx113/' },
-  { texto: 'WhatsApp', direccion: 'https://wa.me/524641556077' }, // 52 = México
-]
+import { ENLACES, NOMBRE } from './contacto.js'
 
 const LOGROS = [
   'El taller 3D está construido con código, con React y Three.js.',
