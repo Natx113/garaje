@@ -16,7 +16,13 @@ function Entrada({ preparada, onEncender, onTerminar }) {
   const { progress, errors } = useProgress()
   const [paso, setPaso] = useState(SIN_MOVIMIENTO) // true = ya pasó el texto
   const [saltada, setSaltada] = useState(SIN_MOVIMIENTO)
+  const [saltadaAntes, setSaltadaAntes] = useState(SIN_MOVIMIENTO)
   const fuera = preparada && (paso || saltada) // la pantalla negra se va
+
+  const saltar = () => {
+    setSaltadaAntes(!preparada)
+    setSaltada(true)
+  }
 
   // El texto empieza cuando todo está listo y dura 3 segundos
   useEffect(() => {
@@ -37,7 +43,9 @@ function Entrada({ preparada, onEncender, onTerminar }) {
   return (
     <div id="entrada" className={fuera ? 'fuera' : undefined} inert={fuera}>
       {/* Si tocas "Saltar" mientras carga, el texto ya no sale */}
-      {preparada && !saltada && <h1 className="titulo">Bienvenido al garaje</h1>}
+      {preparada && !saltadaAntes && (
+        <h1 className={saltada ? 'titulo saliendo' : 'titulo'}>Bienvenido al garaje</h1>
+      )}
 
       {/* Barra de carga: una línea que se llena. Llega al 90 % con la descarga;
           lo último es preparar la escena. */}
@@ -46,7 +54,8 @@ function Entrada({ preparada, onEncender, onTerminar }) {
         role="progressbar"
         aria-label="Cargando el garaje"
         aria-valuenow={Math.round(progress)}
-        hidden={preparada}
+        className={preparada ? 'oculta' : undefined}
+        aria-hidden={preparada}
       >
         <i style={{ transform: `scaleX(${(progress / 100) * 0.9})` }} />
       </div>
@@ -57,7 +66,7 @@ function Entrada({ preparada, onEncender, onTerminar }) {
         </p>
       )}
 
-      <button type="button" className="boton" id="saltar" onClick={() => setSaltada(true)}>
+      <button type="button" className="boton" id="saltar" onClick={saltar}>
         Saltar
       </button>
     </div>

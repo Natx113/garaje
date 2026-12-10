@@ -33,6 +33,17 @@ footer {
   bottom: calc(8px + env(safe-area-inset-bottom));
   font-size: 11px;
   color: #8a8a87;
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity 0.7s var(--curva-suave),
+    filter 0.7s var(--curva-suave);
+}
+
+footer.oculta {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
 }
 
 footer a {
@@ -42,16 +53,27 @@ footer a {
 /* ---------- Entrada (de la maqueta) ---------- */
 /* El menú aparece despacio cuando termina la entrada */
 #interfaz {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
   opacity: 0;
+  filter: blur(8px);
   visibility: hidden;
   transition:
-    opacity 1s,
-    visibility 1s;
+    opacity 0.4s var(--curva-salida),
+    filter 0.4s var(--curva-salida),
+    visibility 0s linear 0.4s;
 }
 
 #interfaz.visible {
   opacity: 1;
+  filter: blur(0);
   visibility: visible;
+  transition:
+    opacity 0.4s ease,
+    filter 0.4s ease,
+    visibility 0s;
 }
 
 /* Pantalla negra encima de todo */
@@ -63,13 +85,14 @@ footer a {
   place-items: center;
   background: #000;
   transition:
-    opacity 0.5s,
-    visibility 0.5s;
+    opacity 0.5s var(--curva-salida),
+    visibility 0s linear 0.5s;
 }
 
 #entrada.fuera {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
 
 /* El texto sale de un desenfoque y se va abriendo.
@@ -81,6 +104,10 @@ footer a {
   text-align: center;
   animation: bienvenida 3s ease-in-out both;
   will-change: opacity, filter;
+}
+
+#entrada h1.saliendo {
+  animation: despedida 0.45s var(--curva-salida) forwards;
 }
 
 @keyframes bienvenida {
@@ -101,6 +128,28 @@ footer a {
   }
 }
 
+@keyframes despedida {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+@keyframes aparecer-suave {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
 /* Barra de carga: una línea delgada que se llena de izquierda a derecha */
 #carga {
   position: absolute;
@@ -109,6 +158,24 @@ footer a {
   bottom: 30%;
   height: 1px;
   background: #222;
+  opacity: 1;
+  filter: blur(0);
+  visibility: visible;
+  transition:
+    opacity 0.45s var(--curva-salida),
+    filter 0.45s var(--curva-salida),
+    visibility 0s;
+}
+
+#carga.oculta {
+  opacity: 0;
+  filter: blur(6px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.45s var(--curva-salida),
+    filter 0.45s var(--curva-salida),
+    visibility 0s linear 0.45s;
 }
 
 #carga i {
@@ -125,6 +192,7 @@ footer a {
   bottom: 20%;
   padding: 0 24px;
   text-align: center;
+  animation: aparecer-suave 0.5s var(--curva-suave) both;
 }
 
 #saltar {
@@ -167,6 +235,32 @@ footer a {
   display: flex;
   justify-content: space-between;
   pointer-events: none; /* deja girar la moto aunque toques ahí */
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity 0.7s var(--curva-suave),
+    filter 0.7s var(--curva-suave);
+}
+
+.arriba.oculta {
+  opacity: 0;
+  filter: blur(8px);
+}
+
+.contador {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity 0.55s var(--curva-suave),
+    filter 0.55s var(--curva-suave);
+}
+
+.contador.oculta {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.35s var(--curva-salida),
+    filter 0.35s var(--curva-salida);
 }
 
 /* Ficha de la moto, a la izquierda y centrada en lo alto */
@@ -177,6 +271,14 @@ footer a {
   left: 40px;
   translate: 0 -50%;
   max-width: 40vw;
+  opacity: 1;
+  filter: blur(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.85s var(--curva-suave),
+    filter 0.85s var(--curva-suave),
+    visibility 0s;
 }
 
 .ficha h1 {
@@ -195,13 +297,16 @@ footer a {
   margin-top: 28px;
 }
 
-/* La ficha se desvanece mientras cambia la moto */
-.ficha {
-  transition: opacity 0.4s;
-}
-
+/* La ficha se desvanece mientras cambia la moto o se entra a detalle */
 .ficha.oculta {
   opacity: 0;
+  filter: blur(14px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.55s var(--curva-salida),
+    filter 0.55s var(--curva-salida),
+    visibility 0s linear 0.55s;
 }
 
 /* ---------- Selector de motos, abajo al centro ---------- */
@@ -216,10 +321,31 @@ footer a {
   gap: 8px;
   padding: 0 12px;
   pointer-events: none; /* entre botones se puede girar la moto */
+  opacity: 1;
+  filter: blur(0);
+  visibility: visible;
+  transition:
+    opacity 0.7s var(--curva-suave),
+    filter 0.7s var(--curva-suave),
+    visibility 0s;
+}
+
+#selector.oculta {
+  opacity: 0;
+  filter: blur(8px);
+  visibility: hidden;
+  transition:
+    opacity 0.45s var(--curva-salida),
+    filter 0.45s var(--curva-salida),
+    visibility 0s linear 0.45s;
 }
 
 #selector .boton {
   pointer-events: auto;
+}
+
+#selector.oculta .boton {
+  pointer-events: none;
 }
 
 /* La moto elegida va en blanco */
@@ -234,6 +360,8 @@ footer a {
   --boton: #18181a;
   /* dos esquinas cortadas */
   --corte: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --curva-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --curva-salida: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 button {
@@ -297,6 +425,31 @@ button:focus-visible {
   z-index: 2;
   top: calc(70px + env(safe-area-inset-top));
   left: 40px;
+  opacity: 1;
+  filter: blur(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    translate 0.2s,
+    opacity 0.6s var(--curva-suave),
+    filter 0.6s var(--curva-suave),
+    visibility 0s;
+}
+
+#volver.oculta {
+  opacity: 0;
+  filter: blur(8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    translate 0.2s,
+    opacity 0.4s var(--curva-salida),
+    filter 0.4s var(--curva-salida),
+    visibility 0s linear 0.4s;
 }
 
 /* ---------- Rombos con número sobre cada pieza ---------- */
@@ -307,6 +460,19 @@ button:focus-visible {
   padding: 6px;
   background: none;
   color: var(--texto);
+  opacity: 1;
+  filter: blur(0);
+  animation: aparecer-suave 0.55s var(--curva-suave) backwards;
+  transition:
+    opacity 0.35s var(--curva-salida),
+    filter 0.35s var(--curva-salida);
+}
+
+.rombo.oculta {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+  animation: none;
 }
 
 .rombo span {
@@ -344,14 +510,18 @@ button:focus-visible {
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
+  filter: blur(6px);
   pointer-events: none;
   text-shadow: 0 0 6px #000;
-  transition: opacity 0.2s;
+  transition:
+    opacity 0.35s var(--curva-suave),
+    filter 0.35s var(--curva-suave);
 }
 
 .rombo:hover em,
 .rombo:focus-visible em {
   opacity: 1;
+  filter: blur(0);
 }
 
 @keyframes salto {
@@ -374,6 +544,23 @@ button:focus-visible {
   bottom: calc(48px + env(safe-area-inset-bottom));
   text-align: center;
   pointer-events: none;
+  opacity: 1;
+  filter: blur(0);
+  visibility: visible;
+  transition:
+    opacity 0.6s var(--curva-suave) 0.15s,
+    filter 0.6s var(--curva-suave) 0.15s,
+    visibility 0s;
+}
+
+#ayuda.oculta {
+  opacity: 0;
+  filter: blur(8px);
+  visibility: hidden;
+  transition:
+    opacity 0.35s var(--curva-salida),
+    filter 0.35s var(--curva-salida),
+    visibility 0s linear 0.35s;
 }
 
 /* Oscurece el fondo detrás del texto para que se lea (sin recuadro) */
@@ -383,6 +570,19 @@ button:focus-visible {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(90deg, transparent 45%, rgba(7, 7, 7, 0.88) 75%);
+  opacity: 0;
+  filter: blur(12px);
+  transition:
+    opacity 0.45s var(--curva-salida),
+    filter 0.45s var(--curva-salida);
+}
+
+#sombra.visible {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity 0.6s var(--curva-suave),
+    filter 0.6s var(--curva-suave);
 }
 
 #datos {
@@ -393,7 +593,25 @@ button:focus-visible {
   translate: 0 -50%;
   width: min(300px, 32vw);
   text-shadow: 0 0 12px #000;
-  animation: entrar 0.7s 0.5s both;
+  opacity: 1;
+  filter: blur(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.7s var(--curva-suave) 0.25s,
+    filter 0.7s var(--curva-suave) 0.25s,
+    visibility 0s;
+}
+
+#datos.oculta {
+  opacity: 0;
+  filter: blur(12px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.38s var(--curva-salida),
+    filter 0.38s var(--curva-salida),
+    visibility 0s linear 0.38s;
 }
 
 #datos h2 {
@@ -438,13 +656,6 @@ button:focus-visible {
   padding: 8px 0; /* área más grande para tocarlo */
   color: #8a8a87;
   font-size: 11px;
-}
-
-@keyframes entrar {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
 }
 
 /* Celular: datos abajo, en lista */
@@ -525,16 +736,42 @@ button:focus-visible {
   }
 }
 
-/* Con "menos movimiento" activado, nada salta */
+/* Con "menos movimiento" activado, nada salta ni se desenfoca */
 @media (prefers-reduced-motion: reduce) {
-  .rombo span,
+  .ficha,
+  .ficha.oculta,
+  .arriba,
+  .arriba.oculta,
+  .contador,
+  .contador.oculta,
+  #selector,
+  #selector.oculta,
+  #volver,
+  #volver.oculta,
+  #ayuda,
+  #ayuda.oculta,
+  #sombra,
+  #sombra.visible,
   #datos,
-  #entrada h1 {
-    animation: none;
-  }
-
+  #datos.oculta,
+  #carga,
+  #carga.oculta,
+  #carga i,
+  #error,
+  .rombo,
+  .rombo.oculta,
+  .rombo span,
+  .rombo em,
+  footer,
+  footer.oculta,
   #entrada,
-  #interfaz {
+  #entrada.fuera,
+  #entrada h1,
+  #entrada h1.saliendo,
+  #interfaz,
+  #interfaz.visible {
+    animation: none;
     transition: none;
+    filter: none;
   }
 }

@@ -6,7 +6,7 @@ import * as THREE from 'three'
 const haciaCamara = new THREE.Vector3()
 
 // Números sobre cada pieza. Al tocarlos, la cámara viaja a esa pieza.
-function Rombos({ zonas, activa, onElegir }) {
+function Rombos({ zonas, activa, visible = true, onElegir }) {
   const grupos = useRef([])
 
   // Cada número se pone en el costado de la pieza que mira la cámara,
@@ -33,10 +33,12 @@ function Rombos({ zonas, activa, onElegir }) {
       <Html center zIndexRange={[1, 0]}>
         <button
           type="button"
-          className="rombo"
+          className={visible ? 'rombo' : 'rombo oculta'}
           style={{ '--orden': i }}
           aria-label={zona.nombre}
           aria-pressed={activa === i}
+          inert={!visible}
+          aria-hidden={!visible}
           onClick={() => onElegir(i)}
         >
           <span>{i + 1}</span>

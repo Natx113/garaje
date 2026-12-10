@@ -87,7 +87,8 @@ function Pared() {
   )
 }
 
-function Taller() {
+// ligero: modo ligero (solo queda la luz de la pared del fondo)
+function Taller({ ligero }) {
   const paredes = useRef([])
   const luces = useRef([])
 
@@ -98,7 +99,7 @@ function Taller() {
       paredes.current[i].visible = camera.position.dot(hacia) < RADIO - 1.2
     })
     const { ambiente } = niveles()
-    luces.current.forEach((luz) => (luz.intensity = FUERZA_LUZ * ambiente))
+    luces.current.forEach((luz) => luz && (luz.intensity = FUERZA_LUZ * ambiente))
   })
 
   return (
@@ -118,8 +119,10 @@ function Taller() {
       ))}
 
       {/* Luz cálida que baña 3 paredes, sin foco a la vista.
-          Van fuera de las paredes para que no se apaguen cuando una pared se esconde. */}
-      {PAREDES_CON_LUZ.map((i, n) => (
+          Van fuera de las paredes para que no se apaguen cuando una pared se esconde.
+          Cada luz se calcula en cada pixel de toda la escena (~2.5 ms por cuadro);
+          en modo ligero solo queda la primera, la del fondo en la vista inicial. */}
+      {PAREDES_CON_LUZ.slice(0, ligero ? 1 : undefined).map((i, n) => (
         <pointLight
           key={i}
           ref={(l) => {

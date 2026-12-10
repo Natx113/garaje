@@ -29,8 +29,13 @@ const ESCALON_INICIAL = Math.max(
   ESCALONES.findLastIndex((n) => n <= Math.sqrt(PIXELES / (innerWidth * innerHeight))),
 )
 
+// Para comparar a mano: ?ligero=1 fuerza el modo ligero y ?ligero=0 lo prohíbe.
+// Sin nada en la dirección, se decide solo.
+const LIGERO_FORZADO = new URLSearchParams(location.search).get('ligero')
+
 // 1 → "01"
 const dosCifras = (numero) => String(numero).padStart(2, '0')
+const SALIDA_DATOS = SIN_MOVIMIENTO ? 0 : 380
 
 function App() {
   const [indice, setIndice] = useState(0) // moto que se ve
@@ -43,9 +48,67 @@ function App() {
   const [detalle, setDetalle] = useState(false) // true = se ven los números de las piezas
   const [escalon, setEscalon] = useState(ESCALON_INICIAL) // posición en ESCALONES
   const nitidezFija = useRef(false) // true = ya no cambia más
+  // Modo ligero: para computadoras que van justas. Quita detalles caros que casi no se notan:
+  // 2 de las 3 luces de pared, el reflejo de la plataforma y el relieve del piso.
+  const [ligero, setLigero] = useState(LIGERO_FORZADO === '1')
+  const ligeroLibre = LIGERO_FORZADO === null // true = se puede activar solo
   const [entrando, setEntrando] = useState(true) // true = todavía se ve la entrada
   const [preparada, setPreparada] = useState(false) // true = moto cargada y escena lista
   const [encendida, setEncendida] = useState(false) // true = ya se quitó la pantalla negra
+  const [datosVisibles, setDatosVisibles] = useState(null) // { zona, activa } mostrados mientras entra o sale
+  const [datosAbiertos, setDatosAbiertos] = useState(false) // controla la clase .oculta de #datos
+  const datosVisiblesRef = useRef(null)
+  const [mostrarRombos, setMostrarRombos] = useState(false) // mantiene Rombos montado durante su salida
+
+  // Desvanecido de #datos al abrir, cambiar de pieza o cerrar (sin setState síncrono en el efecto)
+  useEffect(() => {
+    const actual = datosVisiblesRef.current
+    if (!zona) {
+      if (!actual) return
+      const t1 = setTimeout(() => setDatosAbiertos(false), 0)
+      const t2 = setTimeout(() => {
+        datosVisiblesRef.current = null
+        setDatosVisibles(null)
+      }, SALIDA_DATOS)
+      return () => {
+        clearTimeout(t1)
+        clearTimeout(t2)
+      }
+    }
+
+    if (!actual) {
+      const t = setTimeout(() => {
+        const nuevo = { zona, activa }
+        datosVisiblesRef.current = nuevo
+        setDatosVisibles(nuevo)
+        setDatosAbiertos(true)
+      }, 0)
+      return () => clearTimeout(t)
+    }
+
+    if (actual.zona === zona && actual.activa === activa) {
+      const t = setTimeout(() => setDatosAbiertos(true), 0)
+      return () => clearTimeout(t)
+    }
+
+    const t1 = setTimeout(() => setDatosAbiertos(false), 0)
+    const t2 = setTimeout(() => {
+      const nuevo = { zona, activa }
+      datosVisiblesRef.current = nuevo
+      setDatosVisibles(nuevo)
+      setDatosAbiertos(true)
+    }, SALIDA_DATOS)
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
+  }, [zona, activa])
+
+  // Mantiene Rombos montado durante su transición de salida al cerrar los detalles
+  useEffect(() => {
+    const reloj = setTimeout(() => setMostrarRombos(detalle), detalle ? 0 : SALIDA_DATOS)
+    return () => clearTimeout(reloj)
+  }, [detalle])
 
   // Al entrar o salir de los detalles, el botón que tocaste se esconde.
   // Pasamos la selección al botón que aparece, para no perder el lugar con el teclado.
@@ -64,6 +127,14 @@ function App() {
   const terminarEntrada = useCallback(() => setEntrando(false), [])
   const prepararListo = useCallback(() => setPreparada(true), [])
   const encenderEscena = useCallback(() => setEncendida(true), [])
+  const activarLigero = useCallback(() => setLigero(true), [])
+
+  // Si ya va en la nitidez más baja y sigue lenta, entra el modo ligero
+  const bajarCalidad = () => {
+    if (nitidezFija.current) return
+    if (escalon > 0) setEscalon(escalon - 1)
+    else if (ligeroLibre) setLigero(true)
+  }
 
   // Elegir una pieza (con su número o tocándola en la moto)
   const elegir = (i) => {
@@ -96,20 +167,31 @@ function App() {
     return () => removeEventListener('keydown', alPresionar)
   })
 
+  const fichaOculta = entrando || detalle || cambiando
+  const selectorOculto = entrando || detalle
+  const ayudaVisible = detalle && !zona
+
   return (
     <main>
       {/* Todo el menú. Aparece despacio cuando termina la entrada. */}
       <div id="interfaz" className={entrando ? undefined : 'visible'} inert={entrando}>
         {/* Arriba: nombre del sitio a la izquierda, número de moto a la derecha */}
-        <header className="arriba">
+        <header className={entrando ? 'arriba oculta' : 'arriba'}>
           <p className="chico claro">El Garaje</p>
-          <p className="chico" aria-label={`Moto ${indice + 1} de ${MOTOS.length}`}>
+          <p
+            className={cambiando ? 'chico contador oculta' : 'chico contador'}
+            aria-label={`Moto ${indice + 1} de ${MOTOS.length}`}
+          >
             {dosCifras(indice + 1)} / {dosCifras(MOTOS.length)}
           </p>
         </header>
 
         {/* Ficha de la moto, a la izquierda. Se esconde al ver los detalles. */}
-        <section className={cambiando ? 'ficha oculta' : 'ficha'} hidden={detalle} inert={cambiando}>
+        <section
+          className={fichaOculta ? 'ficha oculta' : 'ficha'}
+          inert={fichaOculta}
+          aria-hidden={fichaOculta}
+        >
           <p className="chico">{moto.marca}</p>
           <h1 className="titulo">{moto.nombre}</h1>
           <p className="chico">{moto.linea}</p>
@@ -124,7 +206,13 @@ function App() {
         </section>
 
         {/* Selector de motos, abajo */}
-        <nav id="selector" aria-label="Elegir moto" hidden={detalle}>
+        <nav
+          id="selector"
+          aria-label="Elegir moto"
+          className={selectorOculto ? 'oculta' : undefined}
+          inert={selectorOculto}
+          aria-hidden={selectorOculto}
+        >
           {MOTOS.map((m, i) => (
             // La lista no cambia de orden, así que el número sirve de key
             <button
@@ -142,44 +230,51 @@ function App() {
         <button
           ref={botonVolver}
           type="button"
-          className="boton"
+          className={detalle ? 'boton' : 'boton oculta'}
           id="volver"
-          hidden={!detalle}
+          inert={!detalle}
+          aria-hidden={!detalle}
           onClick={volver}
         >
           Volver
         </button>
 
-        {detalle && !zona && (
-          <p className="chico" id="ayuda">
-            Toca un número
-          </p>
-        )}
+        <p className={ayudaVisible ? 'chico' : 'chico oculta'} id="ayuda" aria-hidden={!ayudaVisible}>
+          Toca un número
+        </p>
 
-        {/* Datos de la pieza elegida, a la derecha y sin caja.
-          key hace que la animación de entrada se repita al cambiar de pieza. */}
-        {zona && <div id="sombra" />}
+        {/* Datos de la pieza elegida, a la derecha y sin caja. */}
+        <div id="sombra" className={zona ? 'visible' : undefined} aria-hidden="true" />
 
         {/* Esta caja siempre está, para que el lector de pantalla note cuando cambian los datos */}
         <div aria-live="polite">
-          {zona && (
-            <section id="datos" key={zona.nombre}>
-              <p className="chico">{dosCifras(activa + 1)}</p>
-              <h2 className="titulo">{zona.nombre}</h2>
-              <dl>
-                {(moto.datos[zona.nombre] ?? []).map(([nombre, valor]) => (
-                  <div key={nombre}>
-                    <dt>{nombre}</dt>
-                    <dd>{valor}</dd>
-                  </div>
-                ))}
-              </dl>
-              {moto.notas[zona.nombre] && <p className="nota">{moto.notas[zona.nombre]}</p>}
-              <a className="chico fuente" href={moto.fuente.enlace} target="_blank" rel="noreferrer">
-                {moto.fuente.texto}
-              </a>
-            </section>
-          )}
+          <section
+            id="datos"
+            className={datosAbiertos ? undefined : 'oculta'}
+            inert={!datosAbiertos}
+            aria-hidden={!datosAbiertos}
+          >
+            {datosVisibles && (
+              <>
+                <p className="chico">{dosCifras(datosVisibles.activa + 1)}</p>
+                <h2 className="titulo">{datosVisibles.zona.nombre}</h2>
+                <dl>
+                  {(moto.datos[datosVisibles.zona.nombre] ?? []).map(([nombre, valor]) => (
+                    <div key={nombre}>
+                      <dt>{nombre}</dt>
+                      <dd>{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {moto.notas[datosVisibles.zona.nombre] && (
+                  <p className="nota">{moto.notas[datosVisibles.zona.nombre]}</p>
+                )}
+                <a className="chico fuente" href={moto.fuente.enlace} target="_blank" rel="noreferrer">
+                  {moto.fuente.texto}
+                </a>
+              </>
+            )}
+          </section>
         </div>
       </div>
 
@@ -194,21 +289,21 @@ function App() {
         // La cámara también ve la capa del escenario (el taller); el reflejo no
         onCreated={(estado) => {
           estado.camera.layers.enable(CAPA_ESCENARIO)
-          window.__medir = estado // TEMPORAL para medir
         }}
       >
         {/* Fondo casi negro y niebla que esconde la orilla del piso */}
         <color attach="background" args={['#070707']} />
         <fog attach="fog" args={['#070707', 8, 20]} />
 
-        {/* Nitidez que se ajusta sola: si la computadora no alcanza, baja un escalón; si va sobrada, sube uno.
+        {/* Nitidez que se ajusta sola: si la computadora no alcanza, baja un escalón
+            (y en el más bajo, pasa al modo ligero); si va sobrada, sube uno.
             Empieza a medir cuando se prenden las luces (antes la escena está quieta).
             Si sube y baja 3 veces, se queda donde está para no dar más tirones. */}
         {encendida && (
           <PerformanceMonitor
             flipflops={3}
             onIncline={() => !nitidezFija.current && setEscalon((e) => Math.min(e + 1, ESCALONES.length - 1))}
-            onDecline={() => !nitidezFija.current && setEscalon((e) => Math.max(e - 1, 0))}
+            onDecline={bajarCalidad}
             onFallback={() => (nitidezFija.current = true)}
           />
         )}
@@ -216,8 +311,8 @@ function App() {
         <Sombras moviendo={cambiando} moto={indice} />
 
         <Luces />
-        <Plataforma />
-        <Taller />
+        <Plataforma ligero={ligero} />
+        <Taller ligero={ligero} />
 
         {/* Mientras la moto se descarga, Suspense espera sin romper la página */}
         <Suspense fallback={null}>
@@ -232,10 +327,18 @@ function App() {
         </Suspense>
 
         {/* Deja todo listo detrás de la barra de carga */}
-        <Preparar lista={zonas !== null} encendida={encendida} onPreparada={prepararListo} />
+        <Preparar
+          lista={zonas !== null}
+          medir={!ligero && ligeroLibre} // ya en ligero, o con el modo forzado, no hace falta medir
+          encendida={encendida}
+          onLigero={activarLigero}
+          onPreparada={prepararListo}
+        />
 
         {/* Los números solo salen al ver los detalles (y saltan al aparecer) */}
-        {zonas && detalle && <Rombos zonas={zonas} activa={activa} onElegir={elegir} />}
+        {zonas && mostrarRombos && (
+          <Rombos zonas={zonas} activa={activa} visible={detalle} onElegir={elegir} />
+        )}
         <Camara zona={zona} cambiando={cambiando} />
         <Encuadre detalle={detalle} viendoPieza={zona !== null} />
 
@@ -255,7 +358,7 @@ function App() {
       </Canvas>
 
       {/* Crédito obligatorio por la licencia del modelo */}
-      <footer>
+      <footer className={entrando ? 'oculta' : undefined}>
         <a href={moto.credito.enlace} target="_blank" rel="noreferrer">
           {moto.credito.texto}
         </a>
