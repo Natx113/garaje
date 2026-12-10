@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import Camara from './Camara.jsx'
@@ -30,6 +30,18 @@ function App() {
   const [detalle, setDetalle] = useState(false) // true = se ven los números de las piezas
   const [nitidez, setNitidez] = useState(1.5) // pixeles por cada pixel de pantalla (de 0.6 a 1.5)
   const [entrando, setEntrando] = useState(true) // true = todavía se ve la entrada
+
+  // Al entrar o salir de los detalles, el botón que tocaste se esconde.
+  // Pasamos la selección al botón que aparece, para no perder el lugar con el teclado.
+  const botonVer = useRef(null)
+  const botonVolver = useRef(null)
+  const detalleAntes = useRef(detalle)
+  useEffect(() => {
+    if (detalleAntes.current === detalle) return // al cargar la página no se mueve nada
+    detalleAntes.current = detalle
+    const boton = detalle ? botonVolver : botonVer
+    boton.current.focus()
+  }, [detalle])
 
   // La entrada avisa que ya puede salir el menú.
   // useCallback la deja siempre igual, para que la entrada no se reinicie.
@@ -83,7 +95,12 @@ function App() {
           <p className="chico">{moto.marca}</p>
           <h1 className="titulo">{moto.nombre}</h1>
           <p className="chico">{moto.linea}</p>
-          <button type="button" className="boton principal" onClick={() => setDetalle(true)}>
+          <button
+            ref={botonVer}
+            type="button"
+            className="boton principal"
+            onClick={() => setDetalle(true)}
+          >
             Ver detalles
           </button>
         </section>
@@ -104,7 +121,14 @@ function App() {
           ))}
         </nav>
 
-        <button type="button" className="boton" id="volver" hidden={!detalle} onClick={volver}>
+        <button
+          ref={botonVolver}
+          type="button"
+          className="boton"
+          id="volver"
+          hidden={!detalle}
+          onClick={volver}
+        >
           Volver
         </button>
 
@@ -116,10 +140,12 @@ function App() {
 
         {/* Datos de la pieza elegida, a la derecha y sin caja.
           key hace que la animación de entrada se repita al cambiar de pieza. */}
-        {zona && (
-          <>
-            <div id="sombra" />
-            <section id="datos" key={zona.nombre} aria-live="polite">
+        {zona && <div id="sombra" />}
+
+        {/* Esta caja siempre está, para que el lector de pantalla note cuando cambian los datos */}
+        <div aria-live="polite">
+          {zona && (
+            <section id="datos" key={zona.nombre}>
               <p className="chico">{dosCifras(activa + 1)}</p>
               <h2 className="titulo">{zona.nombre}</h2>
               <dl>
@@ -135,8 +161,8 @@ function App() {
                 {moto.fuente.texto}
               </a>
             </section>
-          </>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Canvas crea la escena: el "cuarto" donde vive todo lo 3D */}
@@ -186,7 +212,8 @@ function App() {
           makeDefault // así Camara.jsx puede moverla
           target={CENTRO} // hacia dónde mira la cámara
           enabled={!cambiando} // no se puede arrastrar mientras cambia la moto
-          autoRotate={!detalle && !cambiando} // quieta en detalles, para poder tocar los números
+          // quieta en detalles (para tocar los números) y con "menos movimiento"
+          autoRotate={!SIN_MOVIMIENTO && !detalle && !cambiando}
           autoRotateSpeed={2}
           enablePan={false} // no deja mover la moto fuera del centro
           minDistance={zona ? 1 : 2} // lo más cerca que puedes acercarte (más cerca al ver una pieza)

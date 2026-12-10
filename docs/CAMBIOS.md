@@ -1,5 +1,11 @@
 # Cambios
 
+## 2026-12-10 — iPhone y accesibilidad
+- Corte abajo en iPhone: `main` ahora mide `100dvh` y es `position: relative`, así la escena y los textos usan la misma caja. `body` ya no se desliza.
+- `index.html`: `viewport-fit=cover` y `theme-color`. `src/index.css`: márgenes con `env(safe-area-inset-*)` y crédito encima de la sombra.
+- Accesibilidad: borde de teclado oscuro en botones blancos; sin giro automático con "menos movimiento"; el foco pasa a "Volver" o "Ver detalles"; la zona `aria-live` de los datos siempre existe.
+- Probado en tamaño celular en el navegador (lint y build pasan). Falta confirmarlo en el iPhone.
+
 ## 2026-12-10 — Selector de motos (paso 9d)
 - Opción A elegida: botones con nombre abajo, como la maqueta.
 - `src/motos.js`: la Kawasaki está en una constante y se repite 3 veces en `MOTOS`; nuevo campo `corto` (texto del botón).

@@ -1,6 +1,12 @@
+html {
+  color-scheme: dark;
+  background: #070707;
+}
+
 body {
   margin: 0;
-  background: #0a0a0a;
+  overflow: hidden; /* la página no se desliza: arrastrar solo gira la moto */
+  background: #070707;
   color: #f5f5f3;
   font-family: 'Archivo Variable', system-ui, sans-serif;
 }
@@ -9,16 +15,22 @@ body {
   display: none !important;
 }
 
-/* La escena 3D ocupa toda la pantalla */
+/* La escena 3D ocupa toda la pantalla.
+   100dvh es lo que de verdad se ve en celular, sin contar la barra del navegador.
+   position: relative hace que los textos y botones se midan contra la misma caja que la escena. */
 main {
-  height: 100vh;
+  position: relative;
+  height: 100vh; /* para navegadores viejos */
+  height: 100dvh;
+  overflow: hidden;
 }
 
 /* Crédito del modelo, abajo a la derecha */
 footer {
   position: absolute;
+  z-index: 4; /* encima de la sombra de los datos: el crédito siempre se debe leer */
   right: 12px;
-  bottom: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
   font-size: 11px;
   color: #8a8a87;
 }
@@ -117,7 +129,7 @@ footer a {
 #saltar {
   position: absolute;
   right: 24px;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
 }
 
 /* ---------- Textos (copiados de la maqueta) ---------- */
@@ -148,7 +160,7 @@ footer a {
 .arriba {
   position: absolute;
   z-index: 1;
-  top: 28px;
+  top: calc(28px + env(safe-area-inset-top));
   left: 40px;
   right: 40px;
   display: flex;
@@ -197,7 +209,7 @@ footer a {
   z-index: 1;
   left: 0;
   right: 0;
-  bottom: 40px;
+  bottom: calc(40px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -272,11 +284,17 @@ button:focus-visible {
   color: #000;
 }
 
+/* En los botones blancos el borde del teclado va oscuro, para que se vea */
+.boton.principal:focus-visible,
+#selector .boton[aria-pressed='true']:focus-visible {
+  outline-color: #080808;
+}
+
 /* Botón para dejar de ver una pieza */
 #volver {
   position: absolute;
   z-index: 2;
-  top: 70px;
+  top: calc(70px + env(safe-area-inset-top));
   left: 40px;
 }
 
@@ -352,7 +370,7 @@ button:focus-visible {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 48px;
+  bottom: calc(48px + env(safe-area-inset-bottom));
   text-align: center;
   pointer-events: none;
 }
@@ -431,14 +449,14 @@ button:focus-visible {
 /* Celular: datos abajo, en lista */
 @media (max-width: 760px) {
   .arriba {
-    top: 18px;
+    top: calc(18px + env(safe-area-inset-top));
     left: 20px;
     right: 20px;
   }
 
   /* El texto va arriba para dejarle el centro a la moto */
   .ficha {
-    top: 58px;
+    top: calc(58px + env(safe-area-inset-top));
     left: 20px;
     right: 20px;
     translate: none;
@@ -454,12 +472,12 @@ button:focus-visible {
   }
 
   #volver {
-    top: 52px;
+    top: calc(52px + env(safe-area-inset-top));
     left: 20px;
   }
 
   #selector {
-    bottom: 34px;
+    bottom: calc(34px + env(safe-area-inset-bottom));
   }
 
   #selector .boton {
@@ -475,7 +493,7 @@ button:focus-visible {
     left: 20px;
     right: 20px;
     top: 56%;
-    bottom: 30px;
+    bottom: calc(30px + env(safe-area-inset-bottom));
     width: auto;
     translate: none;
     overflow-y: auto;

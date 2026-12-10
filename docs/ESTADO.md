@@ -4,9 +4,9 @@
 
 **Tarea actual:** paso 9 (interfaz) en React, paso a paso. Claude edita y explica plan y cambios.
 
-**Hecho:** pasos 1 a 8 y 9a a 9d. 9d: vista en celular y ~800 px (commit `588721b`) y selector con 3 botones, la moto sale rodando y entra otra (commit `6ae2b48`). Sin push. Lint y build pasan (no hay pruebas). Las motos son modelos de internet; la Kawasaki va repetida 3 veces.
+**Hecho:** pasos 1 a 8 y 9a a 9d. 9d: vista en celular y ~800 px (commit `588721b`) y selector con 3 botones, la moto sale rodando y entra otra (commit `6ae2b48`). 9e: publicada en https://garaje-jet.vercel.app/ (repositorio público `Natx113/garaje`, rama `master`). Revisada en computadora y en tamaño celular, sin errores en consola. Lint y build pasan (no hay pruebas). Las motos son modelos de internet; la Kawasaki va repetida 3 veces.
 
-**Siguiente paso:** 9e publicar.
+**Siguiente paso:** revisar con `web-design-guidelines` y probar en un celular real.
 
 **Pendientes:**
 - Paso 9: al final revisar con `web-design-guidelines`.
