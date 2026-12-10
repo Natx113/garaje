@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { ALTURA } from './medidas.js'
 
 const ARCHIVO = '/modelos/kawasaki_ninja_zx-6r.glb'
 const CRISTALES = ['Windshield', 'Headlight Cover', 'Taillight Cover']
@@ -39,9 +40,12 @@ function corregirMaterial(malla) {
   }
 
   malla.material = material
+  // Las piezas sólidas hacen sombra y la reciben
+  malla.castShadow = !material.transparent
+  malla.receiveShadow = !material.transparent
 }
 
-// Corrige materiales, ajusta el tamaño y centra la moto
+// Corrige materiales, ajusta el tamaño y para la moto sobre la plataforma
 function prepararModelo(escena) {
   const modelo = escena.clone(true)
 
@@ -52,8 +56,12 @@ function prepararModelo(escena) {
   const medida = new THREE.Box3().setFromObject(modelo).getSize(new THREE.Vector3())
   modelo.scale.multiplyScalar(LARGO / Math.max(medida.x, medida.z))
 
-  const centro = new THREE.Box3().setFromObject(modelo).getCenter(new THREE.Vector3())
-  modelo.position.sub(centro)
+  // La centra y deja las llantas justo encima de la plataforma
+  const caja = new THREE.Box3().setFromObject(modelo)
+  const centro = caja.getCenter(new THREE.Vector3())
+  modelo.position.x -= centro.x
+  modelo.position.y += ALTURA - caja.min.y
+  modelo.position.z -= centro.z
 
   return modelo
 }

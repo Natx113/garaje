@@ -1,5 +1,12 @@
 # Cambios
 
+## 2026-12-10 — Plataforma e iluminación (paso 6)
+- Nuevos `src/Plataforma.jsx` (piso, plataforma, reflejo con `MeshReflectorMaterial`) y `src/Luces.jsx` (dos focos con haz y polvo, luces de relleno, paneles de reflejo).
+- Nuevos `src/texturas.js` (concreto y metal dibujados) y `src/medidas.js` (`ALTURA` de la plataforma).
+- `src/App.jsx`: sombras, fondo, niebla y cámara como en la maqueta. `src/Moto.jsx`: la moto se apoya en la plataforma y hace sombra.
+- `src/index.css`: el título quedaba tapado por la escena.
+- Si ya hay un servidor de desarrollo abierto, Vite no deja abrir otro de este proyecto.
+
 ## 2026-12-10 — Moto 3D en React (pasos 2 a 5)
 - Borrado el ejemplo de Vite (`App.css`, `src/assets/`, `public/icons.svg`).
 - Instalados `three`, `@react-three/fiber` y `@react-three/drei`.
