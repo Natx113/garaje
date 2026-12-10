@@ -9,12 +9,25 @@ import { alejar, CAPA_ESCENARIO, CENTRO, VISTA_INICIAL } from './medidas.js'
 import Moto from './Moto.jsx'
 import { MOTOS } from './motos.js'
 import Plataforma from './Plataforma.jsx'
+import Preparar from './Preparar.jsx'
 import Rombos from './Rombos.jsx'
+import Sombras from './Sombras.jsx'
 import Taller from './Taller.jsx'
 import { SIN_MOVIMIENTO } from './zonas.js'
 
 // Dónde empieza la cámara: más lejos en celular, para que la moto quepa a lo ancho
 const CAMARA_INICIAL = VISTA_INICIAL.map((n) => n * alejar(innerWidth / innerHeight))
+
+// Nitidez: pixeles dibujados por cada pixel de pantalla. Cambia solo por escalones,
+// porque cada cambio rehace la imagen y da un pequeño tirón.
+const ESCALONES = [0.6, 0.75, 1, 1.25, 1.5]
+// Se empieza según el tamaño de la pantalla: unos 1.6 millones de pixeles como máximo.
+// Lo que más le cuesta a la tarjeta de video es la cantidad de pixeles.
+const PIXELES = 1.6e6
+const ESCALON_INICIAL = Math.max(
+  0,
+  ESCALONES.findLastIndex((n) => n <= Math.sqrt(PIXELES / (innerWidth * innerHeight))),
+)
 
 // 1 → "01"
 const dosCifras = (numero) => String(numero).padStart(2, '0')
@@ -28,8 +41,11 @@ function App() {
   const [activa, setActiva] = useState(null) // número de la pieza elegida, o null
   const zona = zonas?.[activa] ?? null
   const [detalle, setDetalle] = useState(false) // true = se ven los números de las piezas
-  const [nitidez, setNitidez] = useState(1.5) // pixeles por cada pixel de pantalla (de 0.6 a 1.5)
+  const [escalon, setEscalon] = useState(ESCALON_INICIAL) // posición en ESCALONES
+  const nitidezFija = useRef(false) // true = ya no cambia más
   const [entrando, setEntrando] = useState(true) // true = todavía se ve la entrada
+  const [preparada, setPreparada] = useState(false) // true = moto cargada y escena lista
+  const [encendida, setEncendida] = useState(false) // true = ya se quitó la pantalla negra
 
   // Al entrar o salir de los detalles, el botón que tocaste se esconde.
   // Pasamos la selección al botón que aparece, para no perder el lugar con el teclado.
@@ -46,6 +62,8 @@ function App() {
   // La entrada avisa que ya puede salir el menú.
   // useCallback la deja siempre igual, para que la entrada no se reinicie.
   const terminarEntrada = useCallback(() => setEntrando(false), [])
+  const prepararListo = useCallback(() => setPreparada(true), [])
+  const encenderEscena = useCallback(() => setEncendida(true), [])
 
   // Elegir una pieza (con su número o tocándola en la moto)
   const elegir = (i) => {
@@ -167,24 +185,35 @@ function App() {
 
       {/* Canvas crea la escena: el "cuarto" donde vive todo lo 3D */}
       <Canvas
+        // Mientras la pantalla negra tapa todo, la escena no se dibuja:
+        // así la computadora tiene fuerza para la barra y la bienvenida
+        frameloop={encendida ? 'always' : 'never'}
         shadows="percentage"
-        dpr={Math.min(devicePixelRatio, nitidez)} // nunca más nítido que la pantalla
+        dpr={Math.min(devicePixelRatio, ESCALONES[escalon])} // nunca más nítido que la pantalla
         camera={{ position: CAMARA_INICIAL, fov: 35 }}
         // La cámara también ve la capa del escenario (el taller); el reflejo no
         onCreated={(estado) => {
           estado.camera.layers.enable(CAPA_ESCENARIO)
+          window.__medir = estado // TEMPORAL para medir
         }}
       >
         {/* Fondo casi negro y niebla que esconde la orilla del piso */}
         <color attach="background" args={['#070707']} />
         <fog attach="fog" args={['#070707', 8, 20]} />
 
-        {/* Nitidez que se ajusta sola: si la computadora no alcanza, dibuja menos pixeles.
-            "factor" va de 0 (va lenta) a 1 (va sobrada). Si sube y baja mucho, se queda en lo más bajo. */}
-        <PerformanceMonitor
-          onChange={({ factor }) => setNitidez(Math.round((0.6 + 0.9 * factor) * 10) / 10)}
-          onFallback={() => setNitidez(0.6)}
-        />
+        {/* Nitidez que se ajusta sola: si la computadora no alcanza, baja un escalón; si va sobrada, sube uno.
+            Empieza a medir cuando se prenden las luces (antes la escena está quieta).
+            Si sube y baja 3 veces, se queda donde está para no dar más tirones. */}
+        {encendida && (
+          <PerformanceMonitor
+            flipflops={3}
+            onIncline={() => !nitidezFija.current && setEscalon((e) => Math.min(e + 1, ESCALONES.length - 1))}
+            onDecline={() => !nitidezFija.current && setEscalon((e) => Math.max(e - 1, 0))}
+            onFallback={() => (nitidezFija.current = true)}
+          />
+        )}
+
+        <Sombras moviendo={cambiando} moto={indice} />
 
         <Luces />
         <Plataforma />
@@ -202,6 +231,9 @@ function App() {
           />
         </Suspense>
 
+        {/* Deja todo listo detrás de la barra de carga */}
+        <Preparar lista={zonas !== null} encendida={encendida} onPreparada={prepararListo} />
+
         {/* Los números solo salen al ver los detalles (y saltan al aparecer) */}
         {zonas && detalle && <Rombos zonas={zonas} activa={activa} onElegir={elegir} />}
         <Camara zona={zona} cambiando={cambiando} />
@@ -213,7 +245,7 @@ function App() {
           target={CENTRO} // hacia dónde mira la cámara
           enabled={!cambiando} // no se puede arrastrar mientras cambia la moto
           // quieta en detalles (para tocar los números) y con "menos movimiento"
-          autoRotate={!SIN_MOVIMIENTO && !detalle && !cambiando}
+          autoRotate={encendida && !SIN_MOVIMIENTO && !detalle && !cambiando}
           autoRotateSpeed={2}
           enablePan={false} // no deja mover la moto fuera del centro
           minDistance={zona ? 1 : 2} // lo más cerca que puedes acercarte (más cerca al ver una pieza)
@@ -234,7 +266,7 @@ function App() {
       </footer>
 
       {/* Pantalla negra del principio (va al final para quedar encima) */}
-      <Entrada lista={zonas !== null} onTerminar={terminarEntrada} />
+      <Entrada preparada={preparada} onEncender={encenderEscena} onTerminar={terminarEntrada} />
     </main>
   )
 }

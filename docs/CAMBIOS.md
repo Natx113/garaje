@@ -1,10 +1,21 @@
 # Cambios
 
+## 2026-12-10 — Rendimiento: entrada y fluidez
+- Opción A elegida: primero barra de carga, luego "Bienvenido" con todo listo.
+- Nuevo `src/Preparar.jsx`: con la moto cargada arma los shaders (`compileAsync`) y dibuja un cuadro de prueba detrás de la pantalla negra; al prender reinicia el reloj para que la cámara no brinque.
+- `src/App.jsx`: `frameloop="never"` hasta quitar la pantalla negra (estados `preparada` y `encendida`); el giro automático empieza al prender.
+- `src/Entrada.jsx`: la bienvenida empieza cuando la escena está lista; "Saltar" durante la carga entra directo. Barra con `role="progressbar"` (llega a 90 % con la descarga).
+- `index.html`: la barra sale antes de que llegue el código.
+- Nuevo `src/Sombras.jsx`: las sombras solo se recalculan al rodar o cambiar de moto.
+- Nitidez por escalones (0.6 a 1.5), empieza según el tamaño de pantalla (máx. ~1.6 millones de pixeles) y se fija tras 3 cambios.
+- `.claude/launch.json`: "web-final" abre la versión construida (`vite preview`, puerto 4174).
+- Medido en el navegador de la app (549×949): bienvenida de 15–23 a 31–50 cuadros/s; garaje encendido de ~24 a ~30. Lo que queda es la tarjeta de video: el dibujo principal ~16–31 ms (moto y focos lo más caro); el procesador usa ~5 ms.
+
 ## 2026-12-10 — iPhone y accesibilidad
 - Corte abajo en iPhone: `main` ahora mide `100dvh` y es `position: relative`, así la escena y los textos usan la misma caja. `body` ya no se desliza.
 - `index.html`: `viewport-fit=cover` y `theme-color`. `src/index.css`: márgenes con `env(safe-area-inset-*)` y crédito encima de la sombra.
 - Accesibilidad: borde de teclado oscuro en botones blancos; sin giro automático con "menos movimiento"; el foco pasa a "Volver" o "Ver detalles"; la zona `aria-live` de los datos siempre existe.
-- Probado en tamaño celular en el navegador (lint y build pasan). Falta confirmarlo en el iPhone.
+- Probado en tamaño celular en el navegador (lint y build pasan). Subido (commit `ba6fa2f`); Edgar confirmó en su iPhone que ya se ve bien.
 
 ## 2026-12-10 — Selector de motos (paso 9d)
 - Opción A elegida: botones con nombre abajo, como la maqueta.

@@ -10,7 +10,13 @@
     <title>El Garaje</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- La barra de carga sale desde el primer instante, antes de que llegue el código.
+         Cuando React arranca, la cambia por la suya (que es igual). -->
+    <div id="root">
+      <div id="entrada">
+        <div id="carga"><i></i></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
